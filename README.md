@@ -214,6 +214,8 @@ pytest
 
 The suite checks Chicago fuel, tolls, party tickets, savings, locked base, Maps URL encoding, address audit, scheduled drive ranges, sunset math, optional-row totals, KML folders, workbook formulas, Gantt driving bars, Phone View, Status validation, Route Maps, and the inline route sections.
 
+GitHub Actions runs the suite on every pull request into `main`. When the tests pass, [`.github/workflows/auto-merge-agent-prs.yml`](.github/workflows/auto-merge-agent-prs.yml) merges pull requests from `cursor/` branches in this repo. Draft pull requests and pull requests from forks stay open.
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
