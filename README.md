@@ -1,15 +1,23 @@
-# BYO-LLM Road Trip Planning Agent
+# Road trip planner
 
-A portable planner that turns a family road trip into a ready-to-drive packet: a 5-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
+A BYO-LLM planner that turns a family road trip into a ready-to-drive packet: a 5-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
 
-The agent follows a 4-phase flow: free-form intake, attraction funnel plus research, day-by-day lock, then final delivery. Phase 2 post-MVP ideas live in `ROADMAP.md` and are not required to plan a trip.
+The agent follows a 4-phase flow: free-form intake, attraction funnel plus research, day-by-day lock, then final delivery. Phase 2 post-MVP ideas live in [`ROADMAP.md`](ROADMAP.md) and are listed for later work.
 
 Use it in either of two ways:
 
 - **Zero-code:** paste `AGENT.md` and `rules/*.md` into ChatGPT, Claude, Grok, or Cursor.
 - **BYO-LLM CLI:** clone this repo, plug in your own API key, and run the Python tools.
 
-The Chicago Dec 24–26, 2026 fixture is a sanitized reference trip. It contains public venue names, addresses, and published prices only. No traveler emails, confirmation codes, or API keys.
+The Chicago Dec 24–26, 2026 fixture is a sanitized reference trip. It contains public venue names, addresses, and published prices only.
+
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+A person pastes the prompt pack into any chat model, or runs the Python CLI with their own API key. Both paths lock a trip YAML. Deterministic helpers then compute costs, Maps URLs, drive ranges, and route maps, and write the workbook, inline routes, annotated PNGs, and optional KML.
+
+The formal write-up is [`docs/architecture.md`](docs/architecture.md). Re-render the picture with `node docs/design/architecture/render.mjs docs/design/architecture/architecture.layout.mjs --out docs --name architecture`. Add `--check` to verify that `docs/architecture.svg` matches the layout.
 
 ## What you get
 
@@ -21,50 +29,23 @@ The Chicago Dec 24–26, 2026 fixture is a sanitized reference trip. It contains
 6. Inline chat Markdown with full-day multi-stop routes and one-tap single-stop links that omit `origin`.
 7. Optional 3-layer color-coded `.kml` for desktop Google My Maps.
 
-Google My Maps is a desktop backup. On iOS it is only a pin overlay that needs legend switching. The inline Markdown is the drive-day deliverable and pastes cleanly into Apple Notes.
-
-## Architecture
-
-```
-AGENT.md + rules/*.md          prompt layer (works in any LLM chat)
-  attraction-selection.md      6-step funnel, shortlist, fit check
-  address-and-timing.md        ZIP/prefix audit, drive ranges, holiday last entry
-  dietary-and-prayer.md        free-form food, shops, prayer/community
-        |
-        v
-examples/*.yaml                locked trip facts (party ages, prices, pins)
-        |
-        +--> costs.py          fuel, tolls, party split, savings, ROI
-        +--> routing.py        Maps URLs, district pins, address audit, OSRM helper
-        +--> timing.py         scheduled-time drive ranges and leave-by cutoffs
-        +--> maps.py           OSM / OSRM route-map PNGs with offline schematic
-        |
-        +--> exporters/xlsx_exporter.py
-        +--> exporters/markdown_routes.py
-        +--> exporters/kml_exporter.py
-        |
-        v
-.xlsx  +  maps/*.png  +  routes_inline.md  +  .kml
-
-cli.py     plan / export-all / render-routes / validate
-agent.py   litellm chat using AGENT.md + rules + any provider key
-```
+Google My Maps is a desktop backup. On iOS it is a pin overlay that needs legend switching. The inline Markdown is the drive-day deliverable and pastes cleanly into Apple Notes.
 
 ## A. Zero-code LLM prompt users
 
-1. Open `AGENT.md`.
+1. Open [`AGENT.md`](AGENT.md).
 2. Open every file in `rules/`:
-   - `rules/attraction-selection.md`
-   - `rules/optimization.md`
-   - `rules/address-and-timing.md`
-   - `rules/pricing-and-roi.md`
-   - `rules/output-formats.md`
-   - `rules/dietary-and-prayer.md`
+   - [`rules/attraction-selection.md`](rules/attraction-selection.md)
+   - [`rules/optimization.md`](rules/optimization.md)
+   - [`rules/address-and-timing.md`](rules/address-and-timing.md)
+   - [`rules/pricing-and-roi.md`](rules/pricing-and-roi.md)
+   - [`rules/output-formats.md`](rules/output-formats.md)
+   - [`rules/dietary-and-prayer.md`](rules/dietary-and-prayer.md)
 3. Paste those files into ChatGPT, Claude, Grok, or Cursor as the system / project instructions.
 4. Send one intake card: origin, destination, dates, exact ages, vehicle MPG or EV efficiency, toll transponder, memberships, driving cap, budget, interests, mobility, and lodging.
 5. Answer the two free-form prompts: food preferences, then must-include shops, districts, family stops, and prayer or community stops.
 6. Expect the 6-step attraction funnel: a scored shortlist, one rating pass, a P1 vs P1+P2 fit check, then a locked list.
-7. Require the model to return the five workbook tabs **and** the inline route Markdown. Do not accept a My Maps link as a substitute for the chat routes.
+7. Require the model to return the five workbook tabs **and** the inline route Markdown. Treat the chat routes as the drive-day deliverable.
 
 The 4-phase flow is:
 
@@ -73,15 +54,28 @@ The 4-phase flow is:
 3. **Lock one day at a time** — cluster, schedule Drive + Park, keep meals and community stops intact
 4. **Finalize** — 5-tab workbook, inline routes, optional KML, checklist
 
-`rules/output-formats.md` is the contract. If a total is hardcoded, a savings cell is blank on a paid row, or a drive pin uses the attraction front door instead of the garage, the packet is not finished.
+[`rules/output-formats.md`](rules/output-formats.md) is the contract. A hardcoded total, a blank savings cell on a paid row, or a drive pin at the attraction front door instead of the garage means the packet still needs those fixes.
 
 ## B. BYO-LLM Python CLI users
 
 Requires Python 3.11+.
 
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/makships/travel-planner.git
+cd travel-planner
+py -3 -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+copy .env.example .env
+copy config.example.yaml config.yaml
+```
+
+### macOS or Linux
+
 ```bash
-git clone <this-repo-url>
-cd road-trip-agent
+git clone https://github.com/makships/travel-planner.git
+cd travel-planner
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -104,7 +98,17 @@ Swap the model string and the matching key. LiteLLM routes the call.
 
 ### Deterministic export (no LLM required)
 
-The Chicago fixture already contains the locked plan. Export it directly:
+The Chicago fixture already contains the locked plan. Export it directly.
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python -m road_trip_agent validate examples/chicago-dec-2026.yaml
+.\.venv\Scripts\python -m road_trip_agent export-all examples/chicago-dec-2026.yaml --out examples/outputs
+.\.venv\Scripts\python -m road_trip_agent render-routes examples/chicago-dec-2026.yaml --out examples/outputs/routes_inline.md
+```
+
+macOS or Linux:
 
 ```bash
 python -m road_trip_agent validate examples/chicago-dec-2026.yaml
@@ -130,6 +134,10 @@ Reference numbers from the Chicago fixture:
 
 ### Interactive chat
 
+```powershell
+.\.venv\Scripts\python -m road_trip_agent chat
+```
+
 ```bash
 python -m road_trip_agent chat
 ```
@@ -152,26 +160,52 @@ Thu Dec 24 4:00–4:35 PM: [Harry Potter Shop Chicago](https://www.google.com/ma
 
 Devon Ave stops use the default pin `2309 W Devon Ave, Chicago, IL 60659`. After opening a highway link, confirm **Avoid tolls** in the phone's Route Options.
 
-See `examples/outputs/routes_inline.md` for the full Chicago packet.
+See [`examples/outputs/routes_inline.md`](examples/outputs/routes_inline.md) for the full Chicago packet.
 
 ## Planning rules worth keeping
 
 - Price every traveler by exact age. A 12-year-old is an adult at some gates and a youth at others.
-- Lock one day at a time. Cluster stops. Do not zigzag.
+- Lock one day at a time. Cluster stops.
 - On holiday hours, hit the hard early close first. Check last entry and any grace period separately from regular hours.
 - Every street pin needs the directional prefix where the street uses one, plus city, state, and 5-digit ZIP. A missing `N` can geocode to the wrong suburb.
 - Drive times are ranges for the scheduled departure, labeled traffic-aware or free-flow OSRM plus buffer. Timed slots get a leave-by cutoff from the upper bound.
 - OPTIONAL stops stay tinted and out of locked budget totals.
 - Schedule Drive + Park, including unload time. Meals are at least one hour.
 - In extreme wind chill or heat, cap outdoor walking at 1–2 blocks.
-- Run the attraction funnel before locking days. See `rules/attraction-selection.md`.
+- Run the attraction funnel before locking days. See [`rules/attraction-selection.md`](rules/attraction-selection.md).
 - Collect food and must-include shops or prayer stops in free form.
 - Friday Jumu'ah, or another named worship window, gets a verified time and at least one hour on site.
 - Compare official gate price with advance and third-party portals. Watch peak-day pricing.
 - Compare the recommended E-ZPass route with the fastest toll ceiling.
-- Phase 2 ideas (hotel splits, drive vs fly, fill-up stops) are listed in `ROADMAP.md`.
+- Phase 2 ideas (hotel splits, drive vs fly, fill-up stops) are listed in [`ROADMAP.md`](ROADMAP.md).
+
+## Layout
+
+```
+travel-planner/
+├── AGENT.md + rules/*.md     prompt layer (works in any LLM chat)
+├── road_trip_agent/          CLI, chat, cost/route helpers, exporters
+├── examples/                 sanitized Chicago fixture and sample outputs
+├── tests/                    pytest checks
+├── docs/                     architecture, FAQ, project brief, diagram sources
+├── CLAUDE.md                 agent-facing notes
+├── LICENSE                   MIT
+└── README.md
+```
+
+## Docs
+
+- [`docs/architecture.md`](docs/architecture.md) — components, data flow, and invariants
+- [`docs/FAQ.md`](docs/FAQ.md) — install, export, chat, and diagram commands
+- [`docs/PROJECT-BRIEF.md`](docs/PROJECT-BRIEF.md) — why the packet has this shape
+- [`AGENT.md`](AGENT.md) — the four-phase planner
+- [`ROADMAP.md`](ROADMAP.md) — Phase 2 ideas
 
 ## Tests
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
 
 ```bash
 pytest
@@ -181,4 +215,4 @@ The suite checks Chicago fuel, tolls, party tickets, savings, locked base, Maps 
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](LICENSE).
