@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Chicago Road Trip</name>
+    <description>Parking-first pins by day (Thu/Fri/Sat). Turn Avoid tolls ON for Columbus ↔ Chicago (I-65/I-294 ~$5 E-ZPass vs ~$54 I-90/Skyway).</description>
+    <Style id="style-thu">
+      <IconStyle>
+        <color>ff794e1f</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="style-fri">
+      <IconStyle>
+        <color>ff327d2e</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="style-sat">
+      <IconStyle>
+        <color>ff1b8ac5</color>
+        <scale>1.1</scale>
+        <Icon>
+          <href>https://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Folder>
+      <name>Thu Dec 24 — Christmas Eve</name>
+      <Placemark>
+        <name>1. Lunch — Bumper 2 Burger (2:30–3:30 PM CT)</name>
+        <styleUrl>#style-thu</styleUrl>
+        <address>2817 W Belden Ave, Chicago, IL 60647</address>
+        <description><![CDATA[Depart Columbus ~8:00 AM CT. ~355 mi + snow/wind buffer. AVOID TOLLS ON (I-65/I-294). Halal burgers. Call 872-817-9948 to confirm Dec 24 hours.]]></description>
+        <Point>
+          <coordinates>-87.6972,41.9214,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>2. Mag Mile Garage (4:00–6:45 PM CT — Park ONCE)</name>
+        <styleUrl>#style-thu</styleUrl>
+        <address>156 E Chicago Ave, Chicago, IL 60611</address>
+        <description><![CDATA[777 N Michigan Ave Garage (6'8" clearance, open 24/7, ~$25 est.). Park ONCE for Harry Potter Shop (closes 5 PM), Starbucks Reserve (closes 6 PM), and 360 CHICAGO TILT & VIEW (arrive 5:10–5:20).]]></description>
+        <Point>
+          <coordinates>-87.6244,41.8967,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>3. Dinner — Shadab Buffet / Devon Ave (7:30–9:00 PM CT)</name>
+        <styleUrl>#style-thu</styleUrl>
+        <address>2309 W Devon Ave, Chicago, IL 60659</address>
+        <description><![CDATA[Default Devon Ave pin. Halal buffet. Reserve 7:30 PM CT. Call 877-742-3222. Street/meter parking on Devon.]]></description>
+        <Point>
+          <coordinates>-87.688,41.9976,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>4. Hotel — O'Hare-area hotel (9:30 PM CT+)</name>
+        <styleUrl>#style-thu</styleUrl>
+        <address>10300 W Higgins Rd, Rosemont, IL 60018</address>
+        <description><![CDATA[Free overnight parking + free hot breakfast.]]></description>
+        <Point>
+          <coordinates>-87.8604,41.9831,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Fri Dec 25 — Christmas Day</name>
+      <Placemark>
+        <name>1. Garfield Park Conservatory (10:00–11:30 AM CT)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>300 N Central Park Ave, Chicago, IL 60624</address>
+        <description><![CDATA[Depart hotel 9:30 AM CT after breakfast. Free visitor lot. $40 total. Call 773-638-1766 to confirm Dec 25 hours.]]></description>
+        <Point>
+          <coordinates>-87.7169,41.8864,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>2. Jumu'ah — MEC Morton Grove (12:00–1:30 PM CT)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>8601 N Menard Ave, Morton Grove, IL 60053</address>
+        <description><![CDATA[Sunni center, free campus + overflow lots. Call 847-581-9410 to confirm Dec 25 Jumu'ah times.]]></description>
+        <Point>
+          <coordinates>-87.7784,42.0407,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>3. Devon Ave Late Lunch &amp; Stroll (2:00–4:00 PM CT)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>2309 W Devon Ave, Chicago, IL 60659</address>
+        <description><![CDATA[Default Devon Ave pin. Street/meter parking. Call ahead for Dec 25 hours.]]></description>
+        <Point>
+          <coordinates>-87.688,41.9976,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>4. Balloon Museum: EmotionAir (4:30–6:30 PM CT)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>2828 N Pulaski Rd, Chicago, IL 60641</address>
+        <description><![CDATA[Enter via Gate 1 / Barski Ln. $13 paid lot, cashless, no bags > 8×5. Exit before 7 PM.]]></description>
+        <Point>
+          <coordinates>-87.7266,41.9318,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>5. Dinner — Tandoori Restaurant (7:00–8:00 PM CT)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>9344 Ballard Rd, Des Plaines, IL 60016</address>
+        <description><![CDATA[Halal, free lot. Call 847-824-6550 to confirm Dec 25 hours.]]></description>
+        <Point>
+          <coordinates>-87.8516,42.0334,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>6. Hotel — O'Hare-area hotel (8:30 PM CT+)</name>
+        <styleUrl>#style-fri</styleUrl>
+        <address>10300 W Higgins Rd, Rosemont, IL 60018</address>
+        <description><![CDATA[Free overnight parking + free hot breakfast.]]></description>
+        <Point>
+          <coordinates>-87.8604,41.9831,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Sat Dec 26 — Departure Day</name>
+      <Placemark>
+        <name>1. The Bean quick drop-off (11:00–11:30 AM CT)</name>
+        <styleUrl>#style-sat</styleUrl>
+        <address>201 E Randolph St, Chicago, IL 60602</address>
+        <description><![CDATA[Hotel checkout 10:30–11:00 AM CT. Quick photo drop-off. Optional short park: Millennium Park Garage, 5 S Columbus Dr.]]></description>
+        <Point>
+          <coordinates>-87.6233,41.8827,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>2. Navy Pier Garage (12:00–3:30 PM CT)</name>
+        <styleUrl>#style-sat</styleUrl>
+        <address>600 E Grand Ave, Chicago, IL 60611</address>
+        <description><![CDATA[$47 for 4–12 hrs. Park ONCE for FlyOver Chicago Double Feature + Wintrust Winter WonderFest. Buy WonderFest BEFORE ~11 AM ET Dec 24.]]></description>
+        <Point>
+          <coordinates>-87.6086,41.8917,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>3. Devon Ave Early Dinner (4:00–5:30 PM CT)</name>
+        <styleUrl>#style-sat</styleUrl>
+        <address>2309 W Devon Ave, Chicago, IL 60659</address>
+        <description><![CDATA[Default Devon Ave pin. Depart ~5:30 PM CT → Columbus (~376 mi, arrive ~2:00 AM ET). Turn AVOID TOLLS ON.]]></description>
+        <Point>
+          <coordinates>-87.688,41.9976,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

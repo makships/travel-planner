@@ -1,0 +1,34 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local config
+.env
+config.yaml
+*.pem
+
+# Generated workbooks and scratch
+*.xlsx
+tests/tmp/
+examples/outputs/*.xlsx
+examples/outputs/maps/
+.DS_Store
+
+# Editor
+.idea/
+.vscode/

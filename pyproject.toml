@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "road-trip-agent"
+version = "1.0.0"
+description = "BYO-LLM road trip planning agent: prompts, deterministic cost/route tools, and itinerary exporters."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Road Trip Planning Agent contributors" }]
+keywords = ["road-trip", "itinerary", "llm", "travel-planning"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business",
+]
+dependencies = [
+  "openpyxl>=3.1",
+  "pyyaml>=6.0",
+  "httpx>=0.27",
+  "python-dotenv>=1.0",
+  "litellm>=1.40",
+  "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+road-trip-agent = "road_trip_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["road_trip_agent*"]
+
+[tool.setuptools.package-data]
+road_trip_agent = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

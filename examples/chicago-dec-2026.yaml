@@ -1,0 +1,887 @@
+# Sanitized Chicago reference fixture, Thu Dec 24 – Sat Dec 26, 2026.
+# Public venue names, addresses, and published prices only.
+# No traveler emails, confirmation codes, or payment details.
+
+trip:
+  name: Chicago Road Trip
+  dates: Thu Dec 24 – Sat Dec 26, 2026 (2 nights)
+  timezone_label: CT
+  origin: Columbus, OH
+  destination: Chicago, IL
+  avoid_tolls: true
+  party_summary: "Party 1: 2 adults · Party 2: 1 adult + 2 kids (ages 8 & 12) · 5 people total"
+  route_summary: "Recommended I-65 / I-294 (~$5 E-ZPass). Avoid I-90 / Indiana Toll Road / Chicago Skyway. Return I-57 → I-80 → I-294 → I-65 → I-70."
+  locked_plan_line: "Locked plan: Mag Mile park-once · Garfield · MEC Jumu'ah · Balloon · Navy Pier park-once · Devon default pin · Avoid tolls"
+  avoid_tolls_banner: "AVOID TOLLS: on every drive, set Google Maps / Waze route options → Avoid tolls (return I-57 → I-80 → I-294 → I-80/94 → I-65 → I-70). Enter the GARAGE / LOT address below, not the attraction's front door, where they differ."
+  kml_description: "Parking-first pins by day (Thu/Fri/Sat). Turn Avoid tolls ON for Columbus ↔ Chicago (I-65/I-294 ~$5 E-ZPass vs ~$54 I-90/Skyway)."
+
+parties:
+  - id: party_1
+    label: Party 1 (2 adults)
+    ages: [36, 38]
+    headcount: 2
+  - id: party_2
+    label: Party 2 (1 adult + ages 8 & 12)
+    ages: [34, 8, 12]
+    headcount: 3
+
+vehicle:
+  mpg: 17.0
+  fuel_type: gas
+  summary: "1 minivan · 17 MPG est. (edit the yellow MPG cells) · gas · E-ZPass"
+  fuel_note: "Thursday outbound is slightly conservative. MPG 17 is an assumption (yellow cells). State prices from reverse-geocoding the route geometry."
+
+lodging:
+  name: O'Hare-area hotel
+  address: 10300 W Higgins Rd, Rosemont, IL 60018
+  rooms: 2
+  cost_per_room: 197.98
+  total: 395.96
+  party_split: [197.98, 197.98]
+  summary: "O'Hare-area hotel, 10300 W Higgins Rd, Rosemont · 2 rooms @ $197.98 = $395.96 · free breakfast & overnight parking"
+  budget_label: "Lodging — O'Hare-area hotel (2 rooms)"
+  budget_note: "1 room per party, $197.98 all-in each."
+
+food:
+  total: 541.00
+  note: "Halal meal estimate, split 2/5 vs 3/5 by headcount."
+
+parking_note: "Mag Mile $25 + Balloon $13 + Navy Pier $47 = $85. Base 4–12 h rate. Optional Bean short park is a ceiling add."
+
+parking:
+  - name: Mag Mile garage
+    cost: 25.00
+  - name: Balloon Museum lot
+    cost: 13.00
+  - name: Navy Pier garage
+    cost: 47.00
+
+district_pins:
+  devon: "2309 W Devon Ave, Chicago, IL 60659"
+  devon ave: "2309 W Devon Ave, Chicago, IL 60659"
+
+fuel_legs:
+  - name: "Outbound Thu: Columbus → Rosemont via I-294 — Ohio"
+    state: OH
+    miles: 99.7
+    price_per_gal: 2.888
+    basis: "OSRM 99.7 mi; Columbus OH/IN line ~mi 99.7"
+  - name: "Outbound Thu — Indiana"
+    state: IN
+    miles: 231.3
+    price_per_gal: 3.404
+    basis: "IN/IL line ~mi 231.3"
+  - name: "Outbound Thu — Illinois"
+    state: IL
+    miles: 50.0
+    price_per_gal: 3.539
+    basis: "I-80/94 → I-294 north → Rosemont"
+  - name: "Return Sat: Devon Ave → Columbus via I-294 — Illinois"
+    state: IL
+    miles: 44.4
+    price_per_gal: 3.539
+    basis: "OSRM 44.4 mi; I-294 south, IL/IN line ~mi 44.4"
+  - name: "Return Sat — Indiana"
+    state: IN
+    miles: 232.2
+    price_per_gal: 3.404
+    basis: "IN/OH line ~mi 276.6"
+  - name: "Return Sat — Ohio"
+    state: OH
+    miles: 99.5
+    price_per_gal: 2.888
+    basis: "OH remainder to Columbus"
+  - name: "Local Thu loop (Chicago)"
+    state: IL
+    miles: 26.6
+    price_per_gal: 3.539
+    basis: "Logan Square → Mag Mile → Devon → hotel"
+  - name: "Local Fri loop (Chicago)"
+    state: IL
+    miles: 59.3
+    price_per_gal: 3.539
+    basis: "Hotel → Garfield → MEC → Devon → Balloon → Des Plaines → hotel"
+  - name: "Local Sat loop (Chicago)"
+    state: IL
+    miles: 30.3
+    price_per_gal: 3.539
+    basis: "Hotel → Bean 10.51 + Bean → Navy Pier 1.04 + Navy Pier → Devon 9.84"
+
+tolls:
+  recommended_etc: 5.00
+  fastest_toll_ceiling: 53.54
+  rows:
+    - name: "RECOMMENDED: Illinois Tollway plazas on the I-294 / I-65 route"
+      role: recommended
+      etc: 5.00
+      cash: null
+      crossings: 1
+      etc_total: 5.00
+      basis: "Conservative $5.00 round trip (range ~$2–$6). 2026 I-PASS plaza rates about $0.75–$0.95. Pay By Plate is higher."
+    - name: "ALT ceiling if GPS takes I-90: Indiana Toll Road (Class 2, full length)"
+      role: ceiling_part
+      include_in_ceiling: true
+      etc: 16.92
+      cash: 16.90
+      crossings: 2
+      basis: "2026 rate as directed. Due to a 1/1/27 on Jan 1, 2027 (trip is before that)."
+    - name: "ALT: Chicago Skyway (2 axles)"
+      role: ceiling_part
+      include_in_ceiling: true
+      etc: 8.10
+      cash: 8.10
+      crossings: 2
+      basis: "No E-ZPass discount; $8.10 either way."
+    - name: "ALT: Illinois Tollway on the I-90 route"
+      role: ceiling_part
+      include_in_ceiling: true
+      etc: 3.50
+      cash: null
+      crossings: 1
+      basis: "I-90 / I-94 round trip estimate $3.50."
+    - name: "ALT I-90 CEILING TOTAL (round trip)"
+      role: ceiling_total
+      basis: "Comparison only — not in the locked base."
+    - name: "TOLLS IN LOCKED BASE (recommended route, E-ZPass)"
+      role: recommended_display
+      etc_total: 5.00
+      basis: "Set GPS to avoid tolls, or watch that it doesn't route you onto I-90 / the Skyway."
+    - name: "Difference: I-90 ceiling − recommended"
+      role: difference
+      basis: "Used in the All-in Max Ceiling row."
+
+attractions:
+  - id: tilt_360
+    name: "360 CHICAGO — TILT & VIEW"
+    paid: true
+    regular_all: 265.00
+    portal_all: 215.00
+    portal_party: [90.00, 125.00]
+    planned_hours: 1.25
+    parking_allocated: 25.00
+    official_url: "https://360chicago.com/tilt"
+    portal_url: "https://360chicago.com/tickets"
+    book_through: "360 CHICAGO — TILT & VIEW (official)"
+    parking_text: "777 N Michigan Ave Garage, 156 E Chicago Ave, Chicago, IL 60611 · 6'8\" clearance · ~$25 · 1–1.5 blocks"
+    deadline_note: "Locked 5:30 PM CT timed slot. Arrive 5:10–5:20. Adult 12+. TILT min height 42\". Single elevator."
+    roi_note: "Mag Mile park-once covers Harry Potter, Starbucks Reserve, and 360."
+  - id: garfield
+    name: "Garfield Park Conservatory"
+    paid: true
+    regular_all: 40.00
+    portal_all: 40.00
+    portal_party: [20.00, 20.00]
+    planned_hours: 1.50
+    parking_allocated: 0.00
+    official_url: "https://garfieldconservatory.org/tickets/"
+    portal_url: "https://garfieldconservatory.org/tickets/"
+    book_through: "Garfield Park Conservatory — tickets"
+    parking_text: "300 N Central Park Ave, Chicago, IL 60624 · free visitor lot · 0–1 block"
+    deadline_note: "Non-resident $10 adult / $5 ages 7–17. Call 773-638-1766 to confirm Dec 25 hours."
+    roi_note: "Free visitor lot. Age 12 is youth here, not adult."
+  - id: balloon
+    name: "Balloon Museum: EmotionAir"
+    paid: true
+    regular_all: 246.40
+    portal_all: 142.44
+    portal_party: [60.76, 81.68]
+    planned_hours: 2.00
+    parking_allocated: 13.00
+    official_url: "https://balloonmuseum.world/emotionair/"
+    portal_url: "https://bucketlisters.com/experience/emotion-air-art-you-can-feel"
+    book_through: "Bucket Listers — Balloon Museum"
+    parking_text: "2828 N Pulaski Rd, Chicago, IL 60641 · paid lot via Gate 1 / Barski Ln · $13 · 0–1 block"
+    deadline_note: "Holiday hours Dec 25: 10 AM–8 PM, last entry 6:00 PM, 15-min grace. Regular Friday hours are 12–10 PM. Timed ticket. Leave bags larger than 8×5 in the van. Cashless. Exit before 7 PM (18+ session)."
+    roi_note: "2 full hours inside."
+  - id: flyover
+    name: "FlyOver Chicago — Double Feature"
+    paid: true
+    regular_all: 232.79
+    portal_all: 191.65
+    portal_party: [83.86, 107.79]
+    planned_hours: 1.25
+    parking_allocated: 16.79
+    official_url: "https://www.experienceflyover.com/chicago/tickets-prices/"
+    portal_url: "https://www.experienceflyover.com/chicago/tickets-prices/"
+    book_through: "FlyOver Chicago — official tickets"
+    parking_text: "Navy Pier Garage, 600 E Grand Ave, Chicago, IL 60611 · $47 for 4–12 h · 0–1 block indoor walk"
+    deadline_note: "Sat Dec 26. Min height 40\". Closed Fri Dec 25."
+    roi_note: "Navy Pier park-once shared with WonderFest by planned hours."
+  - id: wonderfest
+    name: "Wintrust Winter WonderFest"
+    paid: true
+    regular_all: 160.00
+    portal_all: 135.00
+    portal_party: [54.00, 81.00]
+    planned_hours: 2.25
+    parking_allocated: 30.21
+    official_url: "https://navypier.org/pier-events/wintrust-winter-wonderfest/"
+    portal_url: "https://navypier.org/pier-events/wintrust-winter-wonderfest/"
+    book_through: "Navy Pier — WonderFest (official, $27 adv.)"
+    parking_text: "Same Navy Pier Garage · 600 E Grand Ave, Chicago, IL 60611"
+    deadline_note: "$27 online if bought ≥ 48 h ahead; $32 door / within 48 h. Ages 3+ need a ticket. BUY BEFORE ~11 AM ET Thu Dec 24. Bucket Listers from $25.65 is an alternative, not the locked price."
+    roi_note: "Ice skating included. Centennial Wheel +$10 is a ceiling add."
+  - id: optional_evening
+    name: "OPTIONAL — hotel-area evening walk"
+    paid: true
+    optional: true
+    regular_all: 40.00
+    portal_all: 35.00
+    portal_party: [14.00, 21.00]
+    planned_hours: 0.50
+    parking_allocated: 0.00
+    official_url: "https://www.google.com/maps/search/?api=1&query=10300+W+Higgins+Rd+Rosemont+IL+60018"
+    portal_url: "https://www.google.com/maps/search/?api=1&query=10300+W+Higgins+Rd+Rosemont+IL+60018"
+    book_through: "Optional, not booked"
+    parking_text: "Hotel lot · 10300 W Higgins Rd, Rosemont, IL 60018"
+    deadline_note: "Optional only. Excluded from locked totals."
+    roi_note: "Optional. Not in locked ROI."
+
+ceiling_adds:
+  - name: "WonderFest door price instead of $27 advance (+$5 × 5)"
+    party: [10.00, 15.00]
+    all: 25.00
+    note: "If not bought ≥ 48 h ahead."
+  - name: "Centennial Wheel add-on (+$10 × 5)"
+    party: [20.00, 30.00]
+    all: 50.00
+    note: "Optional same-day add-on with WonderFest."
+  - name: "Balloon Museum Friday peak (estimate)"
+    party: [17.02, 22.09]
+    all: 39.11
+    note: "Estimate if the cart confirms Friday peak vs locked Bucket Listers."
+  - name: "Bean short park (+$15)"
+    party: [7.50, 7.50]
+    all: 15.00
+    note: "Only if not using a drop-off."
+  - name: "I-90 toll ceiling vs recommended"
+    party: [24.27, 24.27]
+    all: 48.54
+    note: "Only if Avoid Tolls is ignored and GPS takes I-90 / Skyway."
+
+gantt:
+  start: "08:00"
+  end: "22:00"
+
+days:
+  - id: thu
+    short: "Thu Dec 24"
+    label: "Thu Dec 24 — Christmas Eve"
+    kml_name: "Thu Dec 24 — Christmas Eve"
+    kml_style: style-thu
+    kml_color: ff794e1f
+    route:
+      time: "8:00 AM CT"
+      label: "Columbus → Bumper 2 Burger → Mag Mile garage → Devon Ave → hotel"
+      origin: "Columbus, OH"
+      destination: "10300 W Higgins Rd, Rosemont, IL 60018"
+      waypoints:
+        - "2817 W Belden Ave, Chicago, IL 60647"
+        - "156 E Chicago Ave, Chicago, IL 60611"
+        - "2309 W Devon Ave, Chicago, IL 60659"
+      note: "~355 mi outbound. Avoid tolls. First stop Logan Square lunch."
+    stops:
+      - name: "DRIVE — Depart Columbus → Chicago (Logan Square lunch)"
+        kind: drive
+        time: "8:00 AM–2:30 PM"
+        start: "08:00"
+        end: "14:30"
+        pin: "2817 W Belden Ave, Chicago, IL 60647"
+        address: "2817 W Belden Ave, Chicago, IL 60647"
+        highway: true
+        avoid_tolls: true
+        booking: false
+        kml: false
+        coords: [-82.9988, 39.9612]
+        leg_range: "typically 330-480 min"
+        range_source: "free-flow OSRM plus buffer"
+        note: "~355 mi, arrive ~2:30 PM CT. +30–45 min snow/wind buffer. Avoid tolls. Range is for the 8:00 AM holiday departure, not an off-peak query."
+        parking_tip: "~355 mi, arrive ~2:30 PM CT. +30–45 min snow/wind buffer. Avoid tolls."
+      - name: "Lunch — Bumper 2 Burger (halal)"
+        kind: meal
+        time: "2:30–3:30 PM"
+        start: "14:30"
+        end: "15:30"
+        pin: "2817 W Belden Ave, Chicago, IL 60647"
+        address: "2817 W Belden Ave, Chicago, IL 60647"
+        price_label: Food
+        book_through: "Walk-in / order at counter"
+        official_url: "https://www.google.com/maps/search/?api=1&query=Bumper+2+Burger+Chicago"
+        note: "HFSAA zabiha burgers. Street/lot parking out front. Call 872-817-9948 to confirm Dec 24 hours."
+        parking_tip: "Street / lot parking out front · 0–1 block. Call 872-817-9948 to confirm Christmas Eve hours."
+        kml_name: "1. Lunch — Bumper 2 Burger (2:30–3:30 PM CT)"
+        kml_note: "Depart Columbus ~8:00 AM CT. ~355 mi + snow/wind buffer. AVOID TOLLS ON (I-65/I-294). Halal burgers. Call 872-817-9948 to confirm Dec 24 hours."
+        coords: [-87.6972, 41.9214]
+      - name: "DRIVE + PARK — Bumper → Mag Mile garage"
+        kind: drive
+        time: "3:30–4:00 PM"
+        start: "15:30"
+        end: "16:00"
+        pin: "156 E Chicago Ave, Chicago, IL 60611"
+        address: "156 E Chicago Ave, Chicago, IL 60611"
+        booking: false
+        kml: false
+        note: "Park ONCE for Harry Potter, Starbucks Reserve, and 360."
+        parking_tip: "5.2 mi. Park ONCE here for Harry Potter, Roastery, and 360 CHICAGO."
+        leg_range: "typically 22-50 min"
+        range_source: "free-flow OSRM plus buffer"
+      - name: "Harry Potter Shop Chicago"
+        kind: activity
+        time: "4:00–4:35 PM"
+        start: "16:00"
+        end: "16:35"
+        pin: "156 E Chicago Ave, Chicago, IL 60611"
+        address: "676 N Michigan Ave, Chicago, IL 60611"
+        regular_all: 0
+        portal_all: 0
+        price_label: ""
+        book_through: "No ticket needed"
+        official_url: "https://harrypottershop.com/pages/chicago"
+        tag: "HP"
+        note: "Hard 5:00 PM CT close on Dec 24 — go before Starbucks. Shared 777 N Michigan garage."
+        parking_tip: "~$25 est. (4:00–6:45 PM shared garage). 6'8\" clearance. Shop closes 5 PM."
+        kml: false
+      - name: "Starbucks Reserve Roastery Chicago"
+        kind: activity
+        time: "4:35–5:10 PM"
+        start: "16:35"
+        end: "17:10"
+        pin: "156 E Chicago Ave, Chicago, IL 60611"
+        address: "646 N Michigan Ave, Chicago, IL 60611"
+        price_label: Food
+        book_through: "No ticket needed"
+        official_url: "https://www.starbucksreserve.com/locations/chicago"
+        tag: "Roast"
+        note: "Closes 6:00 PM CT. Shared Mag Mile garage. Walk 1 block."
+        parking_tip: "Shared 777 N Michigan Ave Garage · 1 block walk."
+        kml: false
+      - name: "360 CHICAGO — TILT & VIEW"
+        kind: activity
+        time: "5:10–6:45 PM"
+        start: "17:10"
+        end: "18:45"
+        pin: "156 E Chicago Ave, Chicago, IL 60611"
+        address: "875 N Michigan Ave, Chicago, IL 60611"
+        attraction_id: tilt_360
+        paid: true
+        regular_all: 265.00
+        portal_all: 215.00
+        book_through: "360 CHICAGO — TILT & VIEW (official)"
+        official_url: "https://360chicago.com/tilt"
+        portal_url: "https://360chicago.com/tickets"
+        tag: "360"
+        timed_slot: "5:30 PM"
+        leave_by: "4:40 PM"
+        note: "Locked 5:30 PM timed slot. Arrive 5:10–5:20. Adult 12+. TILT 42\" min. Single elevator. Sunset ~4:25 PM; city lights after. Inbound Mag Mile hop typically 22-50 min at the scheduled afternoon departure (free-flow OSRM plus buffer); leave by 4:40 PM."
+        parking_tip: "$0 extra (same garage). 875 N Michigan Ave entrance. Arrive 5:10–5:20 PM (single elevator)."
+        kml_name: "2. Mag Mile Garage (4:00–6:45 PM CT — Park ONCE)"
+        kml_note: "777 N Michigan Ave Garage (6'8\" clearance, open 24/7, ~$25 est.). Park ONCE for Harry Potter Shop (closes 5 PM), Starbucks Reserve (closes 6 PM), and 360 CHICAGO TILT & VIEW (arrive 5:10–5:20)."
+        coords: [-87.6244, 41.8967]
+      - name: "DRIVE + PARK — Mag Mile → Shadab, Devon Ave"
+        kind: drive
+        time: "7:00–7:30 PM"
+        start: "19:00"
+        end: "19:30"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        booking: false
+        kml: false
+        note: "Default Devon Ave pin."
+        parking_tip: "8.9 mi. Street / meter parking on Devon. 0–1 block."
+      - name: "Dinner — Shadab buffet + Devon Ave stroll (halal)"
+        kind: meal
+        time: "7:30–9:00 PM"
+        start: "19:30"
+        end: "21:00"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        price_label: Food
+        book_through: "Reserve online / call"
+        official_url: "https://www.google.com/maps/search/?api=1&query=Shadab+2309+W+Devon+Ave+Chicago"
+        note: "100% zabiha buffet. Reserve 7:30 PM CT. Call 877-742-3222. Street parking on Devon."
+        parking_tip: "Reserved 7:30 PM CT. Street parking on Devon Ave."
+        kml_name: "3. Dinner — Shadab Buffet / Devon Ave (7:30–9:00 PM CT)"
+        kml_note: "Default Devon Ave pin. Halal buffet. Reserve 7:30 PM CT. Call 877-742-3222. Street/meter parking on Devon."
+        coords: [-87.6880, 41.9976]
+      - name: "DRIVE — Devon → Hotel"
+        kind: drive
+        time: "9:00–9:30 PM"
+        start: "21:00"
+        end: "21:30"
+        pin: "10300 W Higgins Rd, Rosemont, IL 60018"
+        address: "10300 W Higgins Rd, Rosemont, IL 60018"
+        booking: false
+        kml: false
+        note: "Overnight hotel."
+        parking_tip: "12.5 mi. Free overnight hotel parking."
+      - name: "Hotel — O'Hare-area hotel"
+        kind: lodging
+        time: "9:30 PM onward"
+        start: "21:30"
+        end: "22:00"
+        pin: "10300 W Higgins Rd, Rosemont, IL 60018"
+        address: "10300 W Higgins Rd, Rosemont, IL 60018"
+        price_label: Lodging
+        book_through: "Already booked"
+        note: "Free overnight parking + free hot breakfast."
+        parking_tip: "Free overnight parking + free breakfast."
+        kml_name: "4. Hotel — O'Hare-area hotel (9:30 PM CT+)"
+        kml_note: "Free overnight parking + free hot breakfast."
+        coords: [-87.8604, 41.9831]
+
+  - id: fri
+    short: "Fri Dec 25"
+    label: "Fri Dec 25 — Christmas Day"
+    kml_name: "Fri Dec 25 — Christmas Day"
+    kml_style: style-fri
+    kml_color: ff327d2e
+    route:
+      time: "9:30 AM CT"
+      label: "Hotel → Garfield Park Conservatory → MEC Morton Grove → Devon Ave → Balloon Museum → Tandoori → hotel"
+      origin: "10300 W Higgins Rd, Rosemont, IL 60018"
+      destination: "10300 W Higgins Rd, Rosemont, IL 60018"
+      waypoints:
+        - "300 N Central Park Ave, Chicago, IL 60624"
+        - "8601 N Menard Ave, Morton Grove, IL 60053"
+        - "2309 W Devon Ave, Chicago, IL 60659"
+        - "2828 N Pulaski Rd, Chicago, IL 60641"
+        - "9344 Ballard Rd, Des Plaines, IL 60016"
+      note: "Christmas Day hours: call Garfield, MEC, and Tandoori."
+    stops:
+      - name: "DRIVE + PARK — Hotel → Garfield Park Conservatory"
+        kind: drive
+        time: "9:30–10:00 AM"
+        start: "09:30"
+        end: "10:00"
+        pin: "300 N Central Park Ave, Chicago, IL 60624"
+        address: "300 N Central Park Ave, Chicago, IL 60624"
+        booking: false
+        kml: false
+        note: "Free visitor lot."
+        parking_tip: "15.3 mi. Free visitor lot, 0–1 block."
+      - name: "Garfield Park Conservatory — Winter Flower Show"
+        kind: activity
+        time: "10:00–11:30 AM"
+        start: "10:00"
+        end: "11:30"
+        pin: "300 N Central Park Ave, Chicago, IL 60624"
+        address: "300 N Central Park Ave, Chicago, IL 60624"
+        attraction_id: garfield
+        paid: true
+        regular_all: 40.00
+        portal_all: 40.00
+        book_through: "Garfield Park Conservatory — tickets"
+        official_url: "https://garfieldconservatory.org/tickets/"
+        portal_url: "https://garfieldconservatory.org/tickets/"
+        note: "Non-resident $10 adult / $5 ages 7–17. Ages 8 and 12 are youth here. Call 773-638-1766."
+        parking_tip: "Free. Call 773-638-1766 to confirm Dec 25 hours."
+        kml_name: "1. Garfield Park Conservatory (10:00–11:30 AM CT)"
+        kml_note: "Depart hotel 9:30 AM CT after breakfast. Free visitor lot. $40 total. Call 773-638-1766 to confirm Dec 25 hours."
+        coords: [-87.7169, 41.8864]
+      - name: "DRIVE + PARK — Garfield → MEC Morton Grove"
+        kind: drive
+        time: "11:30 AM–12:00 PM"
+        start: "11:30"
+        end: "12:00"
+        pin: "8601 N Menard Ave, Morton Grove, IL 60053"
+        address: "8601 N Menard Ave, Morton Grove, IL 60053"
+        booking: false
+        kml: false
+        note: "Campus + overflow lots."
+        parking_tip: "13.0 mi. Free campus + overflow lots, 0–1 block."
+      - name: "Jumu'ah — MEC Morton Grove"
+        kind: prayer
+        time: "12:00–1:30 PM"
+        start: "12:00"
+        end: "13:30"
+        pin: "8601 N Menard Ave, Morton Grove, IL 60053"
+        address: "8601 N Menard Ave, Morton Grove, IL 60053"
+        regular_all: 0
+        portal_all: 0
+        book_through: "No booking needed"
+        official_url: "https://www.google.com/maps/search/?api=1&query=8601+N+Menard+Ave+Morton+Grove+IL+60053"
+        tag: "Jumu'ah"
+        note: "Sunni center. Hold ≥ 1 hour on site. Call 847-581-9410 to confirm Dec 25 Jumu'ah times. Pin is 8601 N Menard Ave, Morton Grove, IL 60053 — keep the N and ZIP."
+        parking_tip: "Free lots. Call 847-581-9410 to confirm Dec 25 Jumu'ah time."
+        kml_name: "2. Jumu'ah — MEC Morton Grove (12:00–1:30 PM CT)"
+        kml_note: "Sunni center, free campus + overflow lots. Call 847-581-9410 to confirm Dec 25 Jumu'ah times."
+        coords: [-87.7784, 42.0407]
+      - name: "DRIVE + PARK — MEC → Devon Ave late lunch"
+        kind: drive
+        time: "1:30–2:00 PM"
+        start: "13:30"
+        end: "14:00"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        booking: false
+        kml: false
+        note: "Default Devon pin."
+        parking_tip: "5.9 mi. Street / meter parking."
+      - name: "Devon Ave late lunch & stroll (halal)"
+        kind: meal
+        time: "2:00–4:00 PM"
+        start: "14:00"
+        end: "16:00"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        price_label: Food
+        book_through: "Walk-in"
+        note: "Sabri Nihari / Ghareeb Nawaz / Usmania — call ahead for Dec 25 hours. Default Devon pin."
+        parking_tip: "Street / meter parking. 0–1 block."
+        kml_name: "3. Devon Ave Late Lunch & Stroll (2:00–4:00 PM CT)"
+        kml_note: "Default Devon Ave pin. Street/meter parking. Call ahead for Dec 25 hours."
+        coords: [-87.6880, 41.9976]
+      - name: "DRIVE + PARK — Devon → Balloon Museum"
+        kind: drive
+        time: "4:00–4:30 PM"
+        start: "16:00"
+        end: "16:30"
+        pin: "2828 N Pulaski Rd, Chicago, IL 60641"
+        address: "2828 N Pulaski Rd, Chicago, IL 60641"
+        booking: false
+        kml: false
+        note: "Enter via Gate 1 / Barski Ln."
+        parking_tip: "6.5 mi. GPS to 2828 N Pulaski, then follow Gate 1 / Barski Ln signs to the lot."
+      - name: "Balloon Museum: EmotionAir (2 full hrs)"
+        kind: activity
+        time: "4:30–6:30 PM"
+        start: "16:30"
+        end: "18:30"
+        pin: "2828 N Pulaski Rd, Chicago, IL 60641"
+        address: "2828 N Pulaski Rd, Chicago, IL 60641"
+        attraction_id: balloon
+        paid: true
+        regular_all: 246.40
+        portal_all: 142.44
+        book_through: "Bucket Listers — Balloon Museum"
+        official_url: "https://balloonmuseum.world/emotionair/"
+        portal_url: "https://bucketlisters.com/experience/emotion-air-art-you-can-feel"
+        tag: "Balloon"
+        timed_slot: "4:30 PM"
+        hours_note: "Holiday hours Dec 25: 10 AM–8 PM, last entry 6:00 PM, 15-min grace. Regular Friday hours are 12–10 PM."
+        note: "Timed ticket. $13 paid lot. Cashless. No bags > 8×5. Fri 7 PM+ is 18+ only — exit before 7. Check Friday peak price. Holiday hours Dec 25: 10 AM–8 PM, last entry 6:00 PM, 15-min grace (regular Friday 12–10 PM)."
+        parking_tip: "$13 paid on-site lot · 0–1 block · cashless. Leave bags > 8×5 in the van."
+        kml_name: "4. Balloon Museum: EmotionAir (4:30–6:30 PM CT)"
+        kml_note: "Enter via Gate 1 / Barski Ln. $13 paid lot, cashless, no bags > 8×5. Exit before 7 PM."
+        coords: [-87.7266, 41.9318]
+      - name: "DRIVE + PARK — Balloon → Tandoori, Des Plaines"
+        kind: drive
+        time: "6:30–7:00 PM"
+        start: "18:30"
+        end: "19:00"
+        pin: "9344 Ballard Rd, Des Plaines, IL 60016"
+        address: "9344 Ballard Rd, Des Plaines, IL 60016"
+        booking: false
+        kml: false
+        note: "Free lot."
+        parking_tip: "13.7 mi. Free lot."
+      - name: "Dinner — Tandoori Restaurant (halal)"
+        kind: meal
+        time: "7:00–8:00 PM"
+        start: "19:00"
+        end: "20:00"
+        pin: "9344 Ballard Rd, Des Plaines, IL 60016"
+        address: "9344 Ballard Rd, Des Plaines, IL 60016"
+        price_label: Food
+        book_through: "Walk-in / call"
+        official_url: "https://www.google.com/maps/search/?api=1&query=Tandoori+Restaurant+9344+Ballard+Rd+Des+Plaines"
+        note: "HMS halal. Call 847-824-6550 to confirm Dec 25 hours. Thai backups if closed."
+        parking_tip: "Free lot. Call 847-824-6550 to confirm Dec 25 hours."
+        kml_name: "5. Dinner — Tandoori Restaurant (7:00–8:00 PM CT)"
+        kml_note: "Halal, free lot. Call 847-824-6550 to confirm Dec 25 hours."
+        coords: [-87.8516, 42.0334]
+      - name: "DRIVE — Dinner → Hotel"
+        kind: drive
+        time: "8:00–8:30 PM"
+        start: "20:00"
+        end: "20:30"
+        pin: "10300 W Higgins Rd, Rosemont, IL 60018"
+        address: "10300 W Higgins Rd, Rosemont, IL 60018"
+        booking: false
+        kml: false
+        note: "Return to hotel."
+        parking_tip: "4.9 mi. Free overnight parking."
+      - name: "Hotel — O'Hare-area hotel"
+        kind: lodging
+        time: "8:30 PM onward"
+        start: "20:30"
+        end: "22:00"
+        pin: "10300 W Higgins Rd, Rosemont, IL 60018"
+        address: "10300 W Higgins Rd, Rosemont, IL 60018"
+        price_label: Lodging
+        book_through: "Already booked"
+        booking: false
+        note: "Free overnight parking."
+        parking_tip: "Free overnight parking."
+        kml_name: "6. Hotel — O'Hare-area hotel (8:30 PM CT+)"
+        kml_note: "Free overnight parking + free hot breakfast."
+        coords: [-87.8604, 41.9831]
+      - name: "OPTIONAL — hotel-area evening walk"
+        kind: walk
+        optional: true
+        tag: "OPT"
+        time: "8:30–9:00 PM"
+        start: "20:30"
+        end: "21:00"
+        pin: "10300 W Higgins Rd, Rosemont, IL 60018"
+        address: "10300 W Higgins Rd, Rosemont, IL 60018"
+        paid: false
+        booking: false
+        kml: false
+        official_url: "https://www.google.com/maps/search/?api=1&query=10300+W+Higgins+Rd+Rosemont+IL+60018"
+        note: "Optional evening stroll. Not in the locked budget. Skip if the day ran long."
+        parking_tip: "Hotel lot. Optional only."
+        coords: [-87.8604, 41.9831]
+
+  - id: sat
+    short: "Sat Dec 26"
+    label: "Sat Dec 26"
+    kml_name: "Sat Dec 26 — Departure Day"
+    kml_style: style-sat
+    kml_color: ff1b8ac5
+    route:
+      time: "10:30 AM CT"
+      label: "Hotel → The Bean drop-off → Navy Pier Garage → Devon Ave → Columbus"
+      origin: "10300 W Higgins Rd, Rosemont, IL 60018"
+      destination: "Columbus, OH"
+      waypoints:
+        - "201 E Randolph St, Chicago, IL 60602"
+        - "600 E Grand Ave, Chicago, IL 60611"
+        - "2309 W Devon Ave, Chicago, IL 60659"
+      note: "Checkout, Bean drop-off, Navy Pier park-once, Devon dinner, return ~376 mi. Avoid tolls. Arrive ~2:00 AM ET."
+    stops:
+      - name: "DRIVE — Hotel checkout → The Bean"
+        kind: drive
+        time: "10:30–11:00 AM"
+        start: "10:30"
+        end: "11:00"
+        pin: "201 E Randolph St, Chicago, IL 60602"
+        address: "201 E Randolph St, Chicago, IL 60602"
+        booking: false
+        kml: false
+        note: "Quick drop-off. Optional Millennium Park Garage if not dropping off."
+        parking_tip: "~18.6 mi. Base plan: drop-off. Optional short park: Millennium Park Garage, 5 S Columbus Dr (~$15 est., 6'8\")."
+      - name: "The Bean (Cloud Gate) photo stop"
+        kind: activity
+        time: "11:00–11:30 AM"
+        start: "11:00"
+        end: "11:30"
+        pin: "201 E Randolph St, Chicago, IL 60602"
+        address: "201 E Randolph St, Chicago, IL 60602"
+        regular_all: 0
+        portal_all: 0
+        book_through: "No ticket needed"
+        official_url: "https://www.chicago.gov/city/en/depts/dca/supp_info/millennium_park.html"
+        note: "Free quick photo stop. Base plan: quick drop-off."
+        parking_tip: "Drop-off $0 · 0–1 block."
+        kml_name: "1. The Bean quick drop-off (11:00–11:30 AM CT)"
+        kml_note: "Hotel checkout 10:30–11:00 AM CT. Quick photo drop-off. Optional short park: Millennium Park Garage, 5 S Columbus Dr."
+        coords: [-87.6233, 41.8827]
+      - name: "DRIVE + PARK — Bean → Navy Pier Garage"
+        kind: drive
+        time: "11:30 AM–12:00 PM"
+        start: "11:30"
+        end: "12:00"
+        pin: "600 E Grand Ave, Chicago, IL 60611"
+        address: "600 E Grand Ave, Chicago, IL 60611"
+        booking: false
+        kml: false
+        note: "Park ONCE for FlyOver and WonderFest. East garage 7'9\" for a tall van."
+        parking_tip: "~1.8 mi. Park once, no U-turn."
+      - name: "Navy Pier — FlyOver Double Feature + Wintrust Winter WonderFest"
+        kind: activity
+        time: "12:00–3:30 PM"
+        start: "12:00"
+        end: "15:30"
+        pin: "600 E Grand Ave, Chicago, IL 60611"
+        address: "600 E Grand Ave, Chicago, IL 60611"
+        attraction_id: flyover
+        paid: true
+        regular_all: 232.79
+        portal_all: 191.65
+        book_through: "FlyOver Chicago — official tickets"
+        official_url: "https://www.experienceflyover.com/chicago/tickets-prices/"
+        portal_url: "https://www.experienceflyover.com/chicago/tickets-prices/"
+        note: "Double Feature + Believe Chicago + Canadian Rockies. Regular 3+ child gate not published; $40 est. × 2. Online advance from $41.93 adult. WonderFest follows in the same park-once block."
+        parking_tip: "$47 for 4–12 h · 0–1 block indoor walk. Check Navy Pier advance parking vs $47 drive-up."
+        kml_name: "2. Navy Pier Garage (12:00–3:30 PM CT)"
+        kml_note: "$47 for 4–12 hrs. Park ONCE for FlyOver Chicago Double Feature + Wintrust Winter WonderFest. Buy WonderFest BEFORE ~11 AM ET Dec 24."
+        coords: [-87.6086, 41.8917]
+      - name: "Wintrust Winter WonderFest (Navy Pier)"
+        kind: activity
+        time: "12:00–3:30 PM"
+        start: "12:00"
+        end: "15:30"
+        pin: "600 E Grand Ave, Chicago, IL 60611"
+        address: "600 E Grand Ave, Chicago, IL 60611"
+        attraction_id: wonderfest
+        paid: true
+        regular_all: 160.00
+        portal_all: 135.00
+        book_through: "Navy Pier — WonderFest (official, $27 adv.)"
+        official_url: "https://navypier.org/pier-events/wintrust-winter-wonderfest/"
+        portal_url: "https://navypier.org/pier-events/wintrust-winter-wonderfest/"
+        note: "Regular $32 door / within 48 h × 5 = $160. Portal $27 online ≥ 48 h × 5 = $135. Buy before ~11 AM ET Thu Dec 24."
+        parking_tip: "Same Navy Pier park-once. Ages 3+ need a ticket."
+        kml: false
+      - name: "DRIVE + PARK — Navy Pier → Devon Ave"
+        kind: drive
+        time: "3:30–4:00 PM"
+        start: "15:30"
+        end: "16:00"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        booking: false
+        kml: false
+        note: "Default Devon pin."
+        parking_tip: "~9.8 mi. Street parking."
+      - name: "Devon Ave late lunch / early dinner (halal)"
+        kind: meal
+        time: "4:00–5:30 PM"
+        start: "16:00"
+        end: "17:30"
+        pin: "2309 W Devon Ave, Chicago, IL 60659"
+        district: devon
+        address: "2309 W Devon Ave, Chicago, IL 60659"
+        price_label: Food
+        book_through: "Walk-in"
+        note: "Indo-Pak or Usmania. Zabiha Chicago. Then depart for Columbus ~5:30 PM CT."
+        parking_tip: "Street / meter parking. 0–1 block."
+        kml_name: "3. Devon Ave Early Dinner (4:00–5:30 PM CT)"
+        kml_note: "Default Devon Ave pin. Depart ~5:30 PM CT → Columbus (~376 mi, arrive ~2:00 AM ET). Turn AVOID TOLLS ON."
+        coords: [-87.6880, 41.9976]
+      - name: "DRIVE — Devon → Columbus (arrive ~2:00 AM ET)"
+        kind: drive
+        time: "~5:30 PM CT onward"
+        start: "17:30"
+        end: "22:00"
+        pin: "Columbus, OH"
+        address: "Columbus, OH"
+        highway: true
+        avoid_tolls: true
+        booking: false
+        kml: false
+        coords: [-82.9988, 39.9612]
+        leg_range: "typically 360-520 min"
+        range_source: "free-flow OSRM plus buffer"
+        note: "~376 mi / ~7.5 h incl. gas/rest stop. Avoid tolls. Arrive ~2:00 AM ET. Range is for the Saturday 5:30 PM departure, not an off-peak query."
+        parking_tip: "~376 mi / ~7.5 h incl. gas/rest stop. Avoid tolls. I-57 → I-80 → I-294 → I-80/94 → I-65 → I-70."
+
+ticket_links:
+  - name: "Balloon Museum: EmotionAir (Fri Dec 25, 4:30–6:30 PM)"
+    book_through: "Bucket Listers — Balloon Museum"
+    portal_url: "https://bucketlisters.com/experience/emotion-air-art-you-can-feel"
+    portal_all: 142.44
+    deadline_note: "Holiday hours Dec 25: 10 AM–8 PM, last entry 6:00 PM, 15-min grace. Regular Friday 12–10 PM. Timed ticket. Cashless. No bags > 8×5."
+    parking_text: "2828 N Pulaski Rd, Chicago, IL 60641 · paid on-site lot via Gate 1 / Barski Ln · $13 · 0–1 block"
+  - name: "FlyOver Chicago — Double Feature (Sat Dec 26)"
+    book_through: "FlyOver Chicago — official tickets"
+    portal_url: "https://www.experienceflyover.com/chicago/tickets-prices/"
+    portal_all: 191.65
+    deadline_note: "Sat Dec 26. Min height 40\". Closed Fri Dec 25."
+    parking_text: "Navy Pier Garage, 600 E Grand Ave, Chicago, IL 60611 · $47 for 4–12 h · shared with WonderFest"
+  - name: "Wintrust Winter WonderFest — Sat Dec 26, inside 12:00–3:30 PM"
+    book_through: "Navy Pier — WonderFest (official, $27 adv.)"
+    portal_url: "https://navypier.org/pier-events/wintrust-winter-wonderfest/"
+    portal_all: 135.00
+    deadline_note: "$27 online ≥ 48 h ahead × 5 = $135. Buy BEFORE ~11 AM ET Thu Dec 24. Ages 3+."
+    parking_text: "Same Navy Pier Garage · 600 E Grand Ave"
+  - name: "360 CHICAGO — TILT & VIEW (Thu Dec 24, 5:30 PM timed slot)"
+    book_through: "360 CHICAGO — TILT & VIEW (official)"
+    portal_url: "https://360chicago.com/tickets"
+    portal_all: 215.00
+    deadline_note: "Arrive 5:10–5:20. Adult 12+. TILT 42\" min. Single elevator."
+    parking_text: "777 N Michigan Ave Garage, 156 E Chicago Ave · 6'8\" · ~$25 · 1–1.5 blocks"
+  - name: "Garfield Park Conservatory (Fri Dec 25, 10:00–11:30 AM)"
+    book_through: "Garfield Park Conservatory — tickets"
+    portal_url: "https://garfieldconservatory.org/tickets/"
+    portal_all: 40.00
+    deadline_note: "Call 773-638-1766 to confirm Dec 25 hours."
+    parking_text: "300 N Central Park Ave · free visitor lot · 0–1 block"
+  - name: "Harry Potter Shop / Starbucks / Bean / Jumu'ah"
+    book_through: "No ticket or free entry"
+    portal_url: "https://harrypottershop.com/pages/chicago"
+    price_label: "Free / food / prayer"
+    deadline_note: "Harry Potter closes 5 PM Dec 24. Starbucks closes 6 PM. Confirm Jumu'ah times."
+    parking_text: "Mag Mile garage · Millennium drop-off · MEC campus lots · Devon default pin"
+
+tips:
+  - name: "Shell Fuel Rewards (AAA)"
+    label: "Shell Fuel Rewards"
+    url: "https://www.shell.us/motorist/shell-fuel-rewards.html"
+    note: "Link AAA for the fill-up. Confirm the current cents-off before you count it. Not in the locked base."
+  - name: "Love's Travel Stops (AAA)"
+    label: "Love's — Find a location"
+    url: "https://www.loves.com/locations"
+    note: "Use a Love's along I-70 / I-65 if it is on the avoid-tolls route. Confirm the AAA discount in the app."
+  - name: "360 CHICAGO (AAA)"
+    label: "AAA — savings discount"
+    url: "https://360chicago.com/tickets"
+    note: "AAA member discount, if offered, does not include TILT. Locked plan uses official TILT & VIEW online."
+  - name: "WonderFest lowest price"
+    label: "Bucket Listers — WonderFest"
+    url: "https://bucketlisters.com/experience/navy-piers-winter-wonderfest"
+    note: "Compare Bucket Listers from $25.65 vs official $27 advance. Locked math uses $27 × 5 = $135 unless you switch."
+  - name: "Navy Pier parking"
+    label: "Navy Pier — parking & rates"
+    url: "https://navypier.org/plan-your-visit/getting-here-and-parking/parking-and-valet/"
+    note: "Advance parking can beat the $47 drive-up 4–12 h rate. East garage clearance 7'9\"."
+  - name: "AAA savings estimate (not deducted)"
+    label: "AAA gas and ticket notes"
+    url: "https://gasprices.aaa.com/"
+    note: "If every fill-up bought with a 5¢ AAA discount, ~51 gal × $0.05 ≈ $2.57. Shown for info only; not subtracted."
+
+checklist:
+  - task: "Buy Wintrust Winter WonderFest tickets at the $27 advance price (compare Bucket Listers from $25.65)"
+    when: "Before ~11 AM ET Thu Dec 24 (48 h before Sat noon)"
+    who: "All 5"
+  - task: "Buy FlyOver Chicago Double Feature timed tickets (Sat)"
+    when: "Before trip"
+    who: "All 5"
+  - task: "Buy Balloon Museum 4:30 PM timed tickets on Bucket Listers; check Friday peak price"
+    when: "Before trip"
+    who: "All 5"
+  - task: "Buy 360 CHICAGO TILT & VIEW timed online for the locked 5:30 PM CT slot (arrive 5:10–5:15; single elevator; 42\" min; 12yo = adult)"
+    when: "Before trip"
+    who: "All 5"
+  - task: "Reserve Shadab dinner buffet Thu 7:30 PM CT — call 877-742-3222"
+    when: "Dec 23–24"
+    who: "All 5"
+  - task: "Call Garfield Park Conservatory 773-638-1766 to confirm Fri Dec 25 hours"
+    when: "Dec 24"
+    who: "All 5"
+  - task: "Call MEC Morton Grove 847-581-9410 to confirm Fri Dec 25 Jumu'ah times"
+    when: "Dec 24"
+    who: "All 5"
+  - task: "Confirm 360 CHICAGO Dec 24 hours / timed entry"
+    when: "Dec 24"
+    who: "All 5"
+  - task: "Call Tandoori Restaurant Des Plaines 847-824-6550 for Fri Dec 25 hours"
+    when: "Dec 24–25"
+    who: "All 5"
+  - task: "Call Bumper 2 Burger 872-817-9948 for Christmas Eve hours"
+    when: "Dec 24"
+    who: "All 5"
+  - task: "Balloon Museum: leave bags larger than 8×5 in the van; venue is cashless"
+    when: "Fri Dec 25"
+    who: "All 5"
+  - task: "Confirm Balloon Museum Dec 25 holiday hours, 6:00 PM last entry, and 15-min grace separately from regular Friday hours"
+    when: "Before trip"
+    who: "All 5"
+  - task: "Audit every street pin for directional prefix, city, state, and 5-digit ZIP before pasting Maps links"
+    when: "Before departure"
+    who: "Driver"
+  - task: "Optional: check Navy Pier advance parking vs $47 drive-up"
+    when: "Before Sat Dec 26"
+    who: "Driver"
+  - task: "Check weather and road conditions; set GPS to avoid tolls; keep E-ZPass mounted"
+    when: "Dec 24 AM and Sat PM"
+    who: "Driver"
+  - task: "Pack warm layers, gloves, hats (wind chill near 8–12°F Thu/Fri), chargers, snacks"
+    when: "Dec 23"
+    who: "All 5"
