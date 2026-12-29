@@ -2,17 +2,22 @@
 
 Every finished trip produces the deliverables below. ChatGPT / Claude / Grok / Cursor users paste these specs with `AGENT.md`. The Python CLI writes the same shapes from a trip YAML file.
 
-Do not invent extra tabs as the primary deliverable. Archive or hide draft tabs. The canonical workbook has exactly these five visible tabs, in this order:
+Do not invent extra tabs as the primary deliverable. Archive or hide draft tabs. The canonical workbook has exactly these six visible tabs, in this order:
 
-1. `Final Budget & Checklist`
-2. `Itinerary Gantt`
-3. `Booking Quick List`
-4. `Drive & GPS Stops`
-5. `Route Maps`
+1. `Budget & Checklist`
+2. `Gantt`
+3. `Phone View`
+4. `Bookings`
+5. `Drive & GPS`
+6. `Route Maps`
 
 Any `[Archive]` tabs stay hidden and sit after `Route Maps`.
 
+Keep tab names short. Renaming a tab in Google Sheets auto-updates ordinary formula references such as `Gantt!B12`. `INDIRECT` formulas and string sheet names do **not** update; rewrite those by hand after a rename.
+
 Print layout: landscape, fit to width, repeating header rows, frozen title rows. Currency `$0.00`. One decimal or two as noted. **Zero formula-error strings.**
+
+The Sheets API cannot set print orientation, fit-to-width, or page breaks. After delivery, tell the user to open Print and choose **Landscape**, **Fit to width**, **Repeat frozen rows**, and a **per-day print range** on `Gantt` and `Phone View`.
 
 Color palette:
 
@@ -23,9 +28,13 @@ Color palette:
 | Editable input | `#FFF2CC` |
 | Total / locked | `#C6EFCE` |
 | Ceiling / warning | `#FCE4D6` |
-| Drive + Park band | `#F4B183` |
-| Walk buffer | `#DDEBF7` |
-| Optional row | `#E8DAEF` |
+| Driving | `#F59E0B` |
+| Attractions | `#14B8A6` |
+| Food | `#22C55E` |
+| Prayer | `#8B5CF6` |
+| Hotel/Rest | `#D1D5DB` |
+| Optional | `#D1FAE5` |
+| After sunset | `#E2E8F0` |
 | Thursday block | `#D6EAF8` |
 | Friday block | `#D5F5E3` |
 | Saturday block | `#FDEBD0` |
@@ -33,7 +42,7 @@ Color palette:
 
 ---
 
-## 1. Tab `Final Budget & Checklist`
+## 1. Tab `Budget & Checklist`
 
 Sections, top to bottom:
 
@@ -97,18 +106,30 @@ Exactly the operational list for this trip, typically 14 items. Columns:
 
 ---
 
-## 2. Tab `Itinerary Gantt`
+## 2. Tab `Gantt`
 
+- Clean Gantt look. Hide gridlines. Draw only a faint light-gray line at each full hour and a thicker gray line between days. Hour headers are muted gray. Use one font throughout and **10 pt** body text.
 - Compact, scannable grid. Uniform activity row heights stay in the **34–40 px** band.
 - 30-minute grid columns covering the planned day (default `8:00 AM`–`10:00 PM`; extend if a locked block falls outside).
-- Left columns: `Day`, `Time`, `Activity`, then two link columns immediately after Activity: `Site` (official homepage) and `Map` (one-tap Google Maps directions, origin omitted, full directional prefix + ZIP). Right column: a short `Notes` summary.
-- Long narrative goes in a cell **Note** (hover note) on each Activity cell. Use hover notes, not threaded Comments.
-- One color-coded block per day.
-- Activity bars use the day color and occupy only non-drive slots.
-- Put a **short tag** inside the first cell of a narrow 30-minute bar (`HP`, `Roast`, `360`, `Lunch`, `Jumu'ah`, `Drive`) so letters never stack vertically. The full stop name and note live in that bar's hover note.
-- **Drive + Park** is a full-day-height orange vertical band (`#F4B183`) on every row of that day for those time columns. Drive bands never overlap activity bars.
-- Walk buffers are light blue (`#DDEBF7`) on the relevant row.
-- OPTIONAL rows are tinted `#E8DAEF`. The day's evening note names any optional evening stops and states that they are excluded from locked totals.
+- Frozen left columns, in order: `Day`, `Category`, `Activity`, `Site`, `Map`, `Status`, `Group cost`. Freeze those columns and the header rows.
+- `Activity` holds the stop name. Long narrative goes in a cell **Note** (hover note) on each Activity cell. Use hover notes, not threaded Comments.
+- `Site` is the official homepage. `Map` is one-tap Google Maps directions, origin omitted, full directional prefix + ZIP.
+- `Status` is a dropdown: `Booked`, `To book`, `Walk-in`, `Call ahead`, `Free`, with colored chips.
+- `Group cost` is the party ticket total, with an in-cell bar: `SPARKLINE` in Google Sheets, or a data-bar conditional format in `.xlsx`.
+- Narrow `Summary` column after the time grid. Clip wrapping; do not wrap long notes there.
+- Soft background band per day on the frozen left columns.
+- One color per category, with a legend:
+  - Driving orange `#F59E0B`
+  - Attractions teal `#14B8A6`
+  - Food green `#22C55E`
+  - Prayer purple `#8B5CF6`
+  - Hotel/Rest light gray `#D1D5DB`
+  - Optional mint `#D1FAE5`
+- Each activity block is merged horizontally across its time span into one solid bar with a centered short label. White bold text on dark fills; dark text on light fills.
+- Prefix a lock marker (`🔒`) on bars with fixed timed entry or a reservation.
+- **Driving** appears only on each day's `Driving` row, as merged orange bars per leg labelled with a car glyph and minutes or a range (example: `🚗 22-50m`). Other rows stay clear during drive time.
+- Sunset shading: light slate tint `#E2E8F0` on time columns after the local sunset for each day, with a small `sunset ~HH:MM` label. Derive sunset from the trip location and date with a small calculation, or from a yellow input cell. Tests must not need the network.
+- OPTIONAL rows use the mint category color. The day's evening note names any optional evening stops and states that they are excluded from locked totals.
 - Hover notes carry hours, holiday last entry, grace, height rules, bag rules, parking pin, scheduled-time drive range, leave-by cutoff, and call-aheads.
 
 Below the grid, an ROI table:
@@ -121,11 +142,24 @@ Formulas:
 - `ROI $/hr = Total $ / Planned hours`
 - Totals row sums tickets, parking, hours, and reports average `$ / hr`.
 
-Booking Quick List portal prices formula-link to this ticket column.
+`Bookings` portal prices formula-link to this ticket column.
 
 ---
 
-## 3. Tab `Booking Quick List`
+## 3. Tab `Phone View`
+
+Place this tab immediately after `Gantt`. It is the drive-day phone sheet.
+
+- About four columns so it fits a phone: `Time`, `Stop`, `Map`, `Tip`.
+- 12 pt body text, wide columns, no gridlines.
+- Per day: a colored header band, then one row per stop top to bottom.
+- `Stop` gets a lock marker when the entry is timed or reserved.
+- `Map` is a one-tap Google Maps link, origin omitted, garage / lot pin.
+- `Tip` is one line: leave-by times, drive ranges, parking or call-ahead notes.
+
+---
+
+## 4. Tab `Bookings`
 
 Title states dates and party split. Instruction line: click the attraction for the official page; click Book Through for the lowest-price portal.
 
@@ -150,7 +184,7 @@ Footer:
 
 ---
 
-## 4. Tab `Drive & GPS Stops`
+## 5. Tab `Drive & GPS`
 
 Top warning banner, bold, full width:
 
@@ -172,16 +206,22 @@ Columns:
 
 ---
 
-## 5. Tab `Route Maps`
+## 6. Tab `Route Maps`
 
-Fifth visible tab, before any hidden Archive tabs. One block per day:
+Sixth visible tab, before any hidden Archive tabs. One block per day:
 
 - **Left:** numbered stop table with columns `#`, `Time`, `Stop`, `Verified address` (prefix + ZIP), `Scheduled-time leg range`, `Map` (one-tap link, origin omitted).
 - **Right:** an annotated route-map PNG with bold numbered pins `1`, `2`, `3` on the real driving path. OPTIONAL stops use dashed OPT pins. If a long highway leg would squash the city cluster, crop that leg and add a callout.
 
 Map generation uses OSM / static tiles plus OSRM geometry when the network is available, and a coordinate schematic when it is not. Label the source on the image.
 
-Google Sheets embedding: `=IMAGE()` needs a **publicly fetchable URL**. A local or private workbook image is not enough. Otherwise insert the PNG over the cells. Say this on the sheet.
+Images in Google Sheets:
+
+- The Sheets API cannot insert an image over cells.
+- `=IMAGE()` needs a **publicly viewable URL**. Route-map PNGs stored in private Drive show as `#REF` until the user turns on link sharing.
+- Otherwise tell the user to insert the PNG manually.
+
+Say this on the sheet.
 
 ---
 

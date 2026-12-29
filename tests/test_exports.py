@@ -4,6 +4,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 from road_trip_agent.cli import main
+from road_trip_agent.costs import summarize_costs
 from road_trip_agent.exporters.kml_exporter import render_kml
 from road_trip_agent.exporters.markdown_routes import render_routes_markdown
 from road_trip_agent.exporters.xlsx_exporter import export_xlsx
@@ -70,16 +71,23 @@ def test_inline_markdown_has_multistop_and_single_stop_sections():
     assert "$220.10" in text
 
 
-def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
+def _fill_hex(cell) -> str:
+    if not cell.fill or not cell.fill.fgColor:
+        return ""
+    return str(cell.fill.fgColor.rgb or "")
+
+
+def test_xlsx_tabs_formulas_and_no_error_strings(tmp_path):
     trip = load_trip(FIXTURE)
     path = tmp_path / "trip_plan.xlsx"
     export_xlsx(trip, path)
     wb = load_workbook(path)
     assert wb.sheetnames == [
-        "Final Budget & Checklist",
-        "Itinerary Gantt",
-        "Booking Quick List",
-        "Drive & GPS Stops",
+        "Budget & Checklist",
+        "Gantt",
+        "Phone View",
+        "Bookings",
+        "Drive & GPS",
         "Route Maps",
     ]
 
@@ -97,7 +105,7 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
                     formulas.append(value)
 
     assert formulas, "workbook must contain real Excel formulas"
-    booking = wb["Booking Quick List"]
+    booking = wb["Bookings"]
     headers = [booking.cell(3, col).value for col in range(1, 10)]
     assert headers[0] == "Day"
     assert headers[2] == "Attraction"
@@ -117,9 +125,9 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
         for row in range(4, booking.max_row + 1)
         if isinstance(booking.cell(row, 5).value, str)
     ]
-    assert any("Itinerary Gantt" in str(value) for value in portal_links)
+    assert any("Gantt" in str(value) for value in portal_links)
 
-    budget = wb["Final Budget & Checklist"]
+    budget = wb["Budget & Checklist"]
     budget_formulas = [
         str(cell.value)
         for row in budget.iter_rows()
@@ -129,7 +137,7 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
     assert any("/C" in formula or "/$" in formula or formula.startswith("=B") for formula in budget_formulas)
     assert any(formula.startswith("=SUM(") for formula in budget_formulas)
 
-    drive = wb["Drive & GPS Stops"]
+    drive = wb["Drive & GPS"]
     banner = str(drive.cell(2, 1).value)
     assert "AVOID TOLLS" in banner
     hyperlinks = [
@@ -142,21 +150,24 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
     assert any("avoid=tolls" in item for item in hyperlinks)
     assert any("origin=" not in item and "destination=" in item for item in hyperlinks)
 
-    gantt = wb["Itinerary Gantt"]
-    headers = [gantt.cell(3, col).value for col in range(1, 6)]
-    assert headers == ["Day", "Time", "Activity", "Site", "Map"]
-    orange = 0
+    gantt = wb["Gantt"]
+    headers = [gantt.cell(3, col).value for col in range(1, 8)]
+    assert headers == ["Day", "Category", "Activity", "Site", "Map", "Status", "Group cost"]
+    assert gantt.freeze_panes == "H4"
+    assert gantt.sheet_view.showGridLines is False
+    orange_drive_rows = 0
+    orange_other_rows = 0
     tags = []
     notes = 0
     compact_rows = 0
-    for row in gantt.iter_rows(min_row=4, max_row=20, min_col=6, max_col=24):
-        for cell in row:
-            fill = cell.fill.fgColor.rgb if cell.fill and cell.fill.fgColor else ""
-            if fill and "F4B183" in str(fill):
-                orange += 1
-            if cell.value in {"HP", "Roast", "360", "Lunch", "Jumu'ah", "Drive", "OPT"}:
-                tags.append(cell.value)
-    for row_idx in range(4, 16):
+    locked_labels = []
+    drive_labels = []
+    sunset_fills = 0
+    slot_col0 = 8
+    for row_idx in range(4, 24):
+        category = gantt.cell(row_idx, 2).value
+        if not category:
+            continue
         height = gantt.row_dimensions[row_idx].height
         if height and 25 <= height <= 32:
             compact_rows += 1
@@ -171,10 +182,34 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
             assert "destination=" in target
         if site.value == "Site":
             assert site.hyperlink
-    assert orange > 0
+        row_orange = 0
+        for col in range(slot_col0, gantt.max_column):
+            cell = gantt.cell(row_idx, col)
+            fill = _fill_hex(cell)
+            if "F59E0B" in fill:
+                row_orange += 1
+            if "E2E8F0" in fill:
+                sunset_fills += 1
+            value = str(cell.value or "")
+            if value in {"HP", "Roast", "Lunch", "Jumu'ah", "OPT", "Hotel", "Garden", "Bean", "Pier"} or value.startswith("🔒"):
+                tags.append(value)
+            if value.startswith("🔒"):
+                locked_labels.append(value)
+            if value.startswith("🚗"):
+                drive_labels.append(value)
+        if category == "Driving":
+            orange_drive_rows += row_orange
+        else:
+            orange_other_rows += row_orange
+    assert orange_drive_rows > 0
+    assert orange_other_rows == 0
+    assert drive_labels
+    assert any("22-50m" in label or label.endswith("m") for label in drive_labels)
     assert tags
+    assert locked_labels
     assert notes > 0
     assert compact_rows > 0
+    assert sunset_fills > 0
     map_header = str(gantt.cell(4, 5).hyperlink.target) if gantt.cell(4, 5).hyperlink else ""
     if map_header:
         assert "60647" in map_header or "%2060647" in map_header
@@ -200,9 +235,135 @@ def test_xlsx_five_tabs_formulas_and_no_error_strings(tmp_path):
     )
     assert "Verified address" in maps_text
     assert "IMAGE()" in maps_text
+    assert "publicly viewable URL" in maps_text
     assert "8601 N Menard Ave, Morton Grove, IL 60053" in maps_text
     assert maps._images
     assert (tmp_path / "maps" / "thu.png").exists()
+
+
+def test_gantt_driving_bars_only_on_driving_row(tmp_path):
+    trip = load_trip(FIXTURE)
+    path = tmp_path / "trip_plan.xlsx"
+    export_xlsx(trip, path)
+    gantt = load_workbook(path)["Gantt"]
+    categories = {"Driving", "Attractions", "Food", "Prayer", "Hotel/Rest", "Optional"}
+    driving_rows = []
+    for row_idx in range(4, gantt.max_row + 1):
+        if not gantt.cell(row_idx, 1).value:
+            break
+        category = gantt.cell(row_idx, 2).value
+        if category not in categories:
+            continue
+        if category == "Driving":
+            driving_rows.append(row_idx)
+        orange = 0
+        drive_label = False
+        for col in range(8, gantt.max_column):
+            cell = gantt.cell(row_idx, col)
+            if "F59E0B" in _fill_hex(cell):
+                orange += 1
+            if str(cell.value or "").startswith("🚗"):
+                drive_label = True
+        if category == "Driving":
+            assert orange > 0
+            assert drive_label
+        else:
+            assert orange == 0
+            assert not drive_label
+    assert driving_rows
+    # Full-height drive bands would paint orange on the activity row under Driving.
+    for row_idx in driving_rows:
+        below = gantt.cell(row_idx + 1, 2).value
+        if below and below != "Driving":
+            for col in range(8, gantt.max_column):
+                assert "F59E0B" not in _fill_hex(gantt.cell(row_idx + 1, col))
+
+
+def test_phone_view_sheet_has_expected_columns(tmp_path):
+    trip = load_trip(FIXTURE)
+    path = tmp_path / "trip_plan.xlsx"
+    export_xlsx(trip, path)
+    wb = load_workbook(path)
+    assert wb.sheetnames[2] == "Phone View"
+    phone = wb["Phone View"]
+    assert [phone.cell(3, col).value for col in range(1, 5)] == ["Time", "Stop", "Map", "Tip"]
+    assert phone.sheet_view.showGridLines is False
+    stops = [
+        phone.cell(row, 2).value
+        for row in range(4, phone.max_row + 1)
+        if phone.cell(row, 2).value
+    ]
+    assert any("360 CHICAGO" in str(name) for name in stops)
+    assert any(str(name).startswith("🔒") for name in stops)
+    maps = [
+        phone.cell(row, 3)
+        for row in range(4, phone.max_row + 1)
+        if phone.cell(row, 3).hyperlink
+    ]
+    assert maps
+    tips = " ".join(
+        str(phone.cell(row, 4).value or "")
+        for row in range(4, phone.max_row + 1)
+    )
+    assert "Leave by" in tips
+    assert "typically" in tips
+
+
+def test_gantt_status_validation_present(tmp_path):
+    trip = load_trip(FIXTURE)
+    path = tmp_path / "trip_plan.xlsx"
+    export_xlsx(trip, path)
+    gantt = load_workbook(path)["Gantt"]
+    formulas = [dv.formula1 for dv in gantt.data_validations.dataValidation]
+    assert any(formula and "Booked" in formula and "To book" in formula and "Walk-in" in formula for formula in formulas)
+    statuses = {
+        gantt.cell(row, 6).value
+        for row in range(4, 24)
+        if gantt.cell(row, 6).value
+    }
+    assert statuses <= {"Booked", "To book", "Walk-in", "Call ahead", "Free"}
+    assert "To book" in statuses
+    assert gantt.conditional_formatting._cf_rules
+
+
+def test_optional_rows_excluded_from_locked_xlsx_totals(tmp_path):
+    trip = load_trip(FIXTURE)
+    path = tmp_path / "trip_plan.xlsx"
+    export_xlsx(trip, path)
+    wb = load_workbook(path)
+    gantt = wb["Gantt"]
+    roi_names = []
+    paid_total_formula = None
+    for row in range(1, gantt.max_row + 1):
+        name = str(gantt.cell(row, 1).value or "")
+        if name == "PAID ATTRACTIONS TOTAL":
+            paid_total_formula = str(gantt.cell(row, 2).value)
+        if gantt.cell(row, 8).value in {item["id"] for item in trip["attractions"]}:
+            roi_names.append(name)
+    assert "optional_evening" not in {
+        gantt.cell(row, 8).value for row in range(1, gantt.max_row + 1)
+    }
+    assert paid_total_formula and paid_total_formula.startswith("=SUM(")
+    optional_gantt = [
+        gantt.cell(row, 3).value
+        for row in range(4, 24)
+        if gantt.cell(row, 2).value == "Optional"
+    ]
+    assert optional_gantt
+    booking = wb["Bookings"]
+    total_row = next(
+        row
+        for row in range(4, booking.max_row + 1)
+        if str(booking.cell(row, 1).value or "").startswith("TOTAL PAID ATTRACTIONS")
+    )
+    total_formula = str(booking.cell(total_row, 5).value)
+    for row in range(4, total_row):
+        name = str(booking.cell(row, 3).value or "")
+        if "OPTIONAL" in name.upper():
+            assert f"E{row}" not in total_formula
+    locked = summarize_costs(trip)
+    assert locked["budget"]["locked_base"] == 1921.54
+    assert locked["attractions"]["portal"] == 724.09
 
 
 def test_cli_export_all_and_validate(tmp_path):

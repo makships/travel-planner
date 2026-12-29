@@ -1,13 +1,15 @@
-"""Formula-driven 5-tab workbook matching the canonical trip packet."""
+"""Formula-driven workbook matching the canonical trip packet."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Mapping
 
 from openpyxl import Workbook
 from openpyxl.comments import Comment
 from openpyxl.drawing.image import Image as XLImage
+from openpyxl.formatting.rule import CellIsRule, DataBarRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -16,7 +18,13 @@ from openpyxl.worksheet.page import PageMargins
 from road_trip_agent.costs import summarize_costs
 from road_trip_agent.maps import day_map_stops, write_day_maps
 from road_trip_agent.routing import build_single_stop_url, day_route_url, stop_pin
-from road_trip_agent.timing import departure_hour_from_label, estimate_drive_range, leave_by_cutoff
+from road_trip_agent.timing import (
+    departure_hour_from_label,
+    estimate_drive_range,
+    format_clock,
+    leave_by_cutoff,
+    resolve_day_sunset_minutes,
+)
 from road_trip_agent.trip import party_size
 
 NAVY = "1B365D"
@@ -24,10 +32,18 @@ SECTION = "2E75B6"
 YELLOW = "FFF2CC"
 GREEN = "C6EFCE"
 CEILING = "FCE4D6"
-DRIVE = "F4B183"
-WALK = "DDEBF7"
+DRIVE = "F59E0B"
+ATTRACTION = "14B8A6"
+FOOD = "22C55E"
+PRAYER = "8B5CF6"
+HOTEL = "D1D5DB"
+OPTIONAL = "D1FAE5"
+SUNSET = "E2E8F0"
 WHITE = "FFFFFF"
-OPTIONAL = "E8DAEF"
+HOUR_HEADER = "9CA3AF"
+HOUR_LINE = "E5E7EB"
+DAY_LINE = "9CA3AF"
+BODY_SIZE = 10
 COMPACT_ROW_HEIGHT = 28  # ~37 px; keep every activity row in the 34–40 px band
 THIN = Border(
     left=Side(style="thin", color="BFBFBF"),
@@ -36,14 +52,49 @@ THIN = Border(
     bottom=Side(style="thin", color="BFBFBF"),
 )
 DAY_FILLS = ("D6EAF8", "D5F5E3", "FDEBD0", "E8DAEF", "D6DBDF")
+STATUS_VALUES = ("Booked", "To book", "Walk-in", "Call ahead", "Free")
+STATUS_FILLS = {
+    "Booked": "BBF7D0",
+    "To book": "FDE68A",
+    "Walk-in": "BFDBFE",
+    "Call ahead": "FBCFE8",
+    "Free": "E5E7EB",
+}
+CATEGORY_FILLS = {
+    "Driving": DRIVE,
+    "Attractions": ATTRACTION,
+    "Food": FOOD,
+    "Prayer": PRAYER,
+    "Hotel/Rest": HOTEL,
+    "Optional": OPTIONAL,
+}
+SHEET_BUDGET = "Budget & Checklist"
+SHEET_GANTT = "Gantt"
+SHEET_PHONE = "Phone View"
+SHEET_BOOKINGS = "Bookings"
+SHEET_DRIVE = "Drive & GPS"
+SHEET_MAPS = "Route Maps"
+LOCK = "🔒"
+CAR = "🚗"
 
 
 def _fill(hex_color: str) -> PatternFill:
     return PatternFill("solid", fgColor=hex_color)
 
 
-def _font(bold: bool = False, color: str = "000000", size: int = 11) -> Font:
+def _font(bold: bool = False, color: str = "000000", size: int = BODY_SIZE) -> Font:
     return Font(name="Calibri", bold=bold, color=color, size=size)
+
+
+def _luminance(hex_color: str) -> float:
+    value = hex_color[-6:]
+    red, green, blue = int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
+    return 0.299 * red + 0.587 * green + 0.114 * blue
+
+
+def _bar_font(fill_hex: str) -> Font:
+    color = "FFFFFF" if _luminance(fill_hex) < 160 else "111827"
+    return _font(True, color, BODY_SIZE)
 
 
 def _apply_header_footer(ws, title: str) -> None:
@@ -205,11 +256,12 @@ def export_xlsx(
     wb.calculation.fullCalcOnLoad = True
 
     budget = wb.active
-    budget.title = "Final Budget & Checklist"
-    gantt = wb.create_sheet("Itinerary Gantt")
-    booking = wb.create_sheet("Booking Quick List")
-    drive = wb.create_sheet("Drive & GPS Stops")
-    maps_ws = wb.create_sheet("Route Maps")
+    budget.title = SHEET_BUDGET
+    gantt = wb.create_sheet(SHEET_GANTT)
+    phone = wb.create_sheet(SHEET_PHONE)
+    booking = wb.create_sheet(SHEET_BOOKINGS)
+    drive = wb.create_sheet(SHEET_DRIVE)
+    maps_ws = wb.create_sheet(SHEET_MAPS)
 
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -217,6 +269,7 @@ def export_xlsx(
     map_paths = write_day_maps(trip, map_dir, allow_network=allow_network)
 
     price_cells = _build_gantt(gantt, trip)
+    _build_phone_view(phone, trip)
     _build_budget(budget, trip)
     _build_booking(booking, trip, price_cells)
     _build_drive(drive, trip)
@@ -235,7 +288,7 @@ def _build_budget(ws, trip: Mapping[str, Any]) -> None:
     meta = trip["trip"]
     costs = summarize_costs(trip)
     last_col = 7
-    _apply_header_footer(ws, "Final Budget & Checklist")
+    _apply_header_footer(ws, SHEET_BUDGET)
     _set_widths(
         ws,
         {"A": 62, "B": 18, "C": 16, "D": 16, "E": 16, "F": 18, "G": 78},
@@ -401,7 +454,7 @@ def _build_budget(ws, trip: Mapping[str, Any]) -> None:
     _write(ws, r, 2, float(ticket_splits[0]), fmt='"$"#,##0.00')
     _write(ws, r, 3, float(ticket_splits[1]) if n_parties > 1 else 0, fmt='"$"#,##0.00')
     _write(ws, r, 4, f"=B{r}+C{r}", fmt='"$"#,##0.00')
-    _write(ws, r, 5, "Exact age-bracket portal totals. See Booking Quick List.")
+    _write(ws, r, 5, "Exact age-bracket portal totals. See Bookings.")
     tickets_row = r
 
     r += 1
@@ -542,21 +595,261 @@ def _build_budget(ws, trip: Mapping[str, Any]) -> None:
     _ = party_size  # party size is encoded in the summary line
 
 
+def _category_for_stop(stop: Mapping[str, Any]) -> str:
+    if stop.get("optional"):
+        return "Optional"
+    kind = str(stop.get("kind", "activity")).lower()
+    if kind == "drive":
+        return "Driving"
+    if kind == "meal":
+        return "Food"
+    if kind == "prayer":
+        return "Prayer"
+    if kind in {"lodging", "rest", "hotel"}:
+        return "Hotel/Rest"
+    return "Attractions"
+
+
+def _status_for_stop(stop: Mapping[str, Any]) -> str:
+    explicit = str(stop.get("status") or "").strip()
+    if explicit in STATUS_VALUES:
+        return explicit
+    book = str(stop.get("book_through") or "").lower()
+    note = str(stop.get("note") or "").lower()
+    if "already booked" in book:
+        return "Booked"
+    if stop.get("timed_slot") or stop.get("paid"):
+        return "To book"
+    if "call" in book or "reserve" in book or "call" in note:
+        return "Call ahead"
+    if "walk-in" in book or "walk in" in book:
+        return "Walk-in"
+    if "no ticket" in book or "no booking" in book:
+        return "Free"
+    kind = str(stop.get("kind", "")).lower()
+    if kind in {"prayer", "lodging", "drive"}:
+        return "Free"
+    if kind == "meal":
+        return "Walk-in"
+    return "Free"
+
+
+def _group_cost(stop: Mapping[str, Any]) -> float:
+    for key in ("portal_all", "regular_all"):
+        value = stop.get(key)
+        if isinstance(value, (int, float)):
+            return float(value)
+    return 0.0
+
+
+def _is_locked_stop(stop: Mapping[str, Any]) -> bool:
+    if str(stop.get("kind", "")).lower() == "drive":
+        return False
+    if stop.get("timed_slot") or stop.get("reservation") or stop.get("locked"):
+        return True
+    book = str(stop.get("book_through") or "").lower()
+    note = str(stop.get("note") or "").lower()
+    if "timed" in book or "timed ticket" in note or "timed slot" in note or "timed entry" in note:
+        return True
+    return "reserv" in book or "reserv" in note
+
+
+def _bar_label(stop: Mapping[str, Any]) -> str:
+    tag = short_tag(stop)
+    if _is_locked_stop(stop):
+        return f"{LOCK} {tag}"
+    return tag
+
+
+def _drive_bar_label(stop: Mapping[str, Any], *, holiday: bool = False, weekend: bool = False) -> str:
+    text = str(stop.get("leg_range") or "")
+    match = re.search(r"(\d+)\s*[-–]\s*(\d+)", text)
+    if match:
+        return f"{CAR} {match.group(1)}-{match.group(2)}m"
+    range_text = _drive_range_text(stop, holiday=holiday, weekend=weekend)
+    match = re.search(r"(\d+)\s*[-–]\s*(\d+)", range_text)
+    if match:
+        return f"{CAR} {match.group(1)}-{match.group(2)}m"
+    start = stop.get("start") or ""
+    end = stop.get("end") or ""
+    if start and end:
+        duration = max(1, _minutes(end) - _minutes(start))
+        return f"{CAR} {duration}m"
+    return f"{CAR} Drive"
+
+
+def _slot_span(start_m: int, end_m: int, slot_starts: list[int]) -> tuple[int, int] | None:
+    indices = [index for index, slot_start in enumerate(slot_starts) if _overlaps(slot_start, start_m, end_m)]
+    if not indices:
+        return None
+    return indices[0], indices[-1]
+
+
+def _gantt_slot_border(slot_start: int, *, day_end: bool = False) -> Border:
+    left = Side(style="thin", color=HOUR_LINE) if slot_start % 60 == 0 else Side(style=None)
+    bottom = Side(style="medium", color=DAY_LINE) if day_end else Side(style=None)
+    return Border(left=left, right=Side(style=None), top=Side(style=None), bottom=bottom)
+
+
+def _paint_empty_slots(ws, row: int, slot_col0: int, slot_starts: list[int], sunset_m: int | None, *, day_end: bool) -> None:
+    for offset, slot_start in enumerate(slot_starts):
+        cell = ws.cell(row, slot_col0 + offset, "")
+        after_sunset = sunset_m is not None and slot_start >= sunset_m
+        cell.fill = _fill(SUNSET if after_sunset else WHITE)
+        cell.border = _gantt_slot_border(slot_start, day_end=day_end)
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=False)
+        cell.font = _font(True, size=BODY_SIZE)
+
+
+def _paint_bar(
+    ws,
+    row: int,
+    slot_col0: int,
+    slot_starts: list[int],
+    start_m: int,
+    end_m: int,
+    fill_hex: str,
+    label: str,
+    note: str,
+    *,
+    day_end: bool,
+) -> None:
+    span = _slot_span(start_m, end_m, slot_starts)
+    if span is None:
+        return
+    first, last = span
+    start_col = slot_col0 + first
+    end_col = slot_col0 + last
+    if end_col > start_col:
+        ws.merge_cells(start_row=row, start_column=start_col, end_row=row, end_column=end_col)
+    for col in range(start_col, end_col + 1):
+        cell = ws.cell(row, col)
+        cell.fill = _fill(fill_hex)
+        slot_start = slot_starts[col - slot_col0]
+        cell.border = _gantt_slot_border(slot_start, day_end=day_end)
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=False)
+        cell.font = _bar_font(fill_hex)
+    head = ws.cell(row, start_col, label)
+    head.font = _bar_font(fill_hex)
+    head.alignment = Alignment(horizontal="center", vertical="center", wrap_text=False)
+    _hover_note(head, note)
+
+
+def _stop_window(stop: Mapping[str, Any]) -> tuple[int, int]:
+    start = _minutes(stop.get("start") or _first_clock(stop.get("time", "08:00")))
+    end = _minutes(stop.get("end") or _first_clock(stop.get("time", "08:30")))
+    if end <= start:
+        end = start + 30
+    return start, end
+
+
+def _full_stop_note(day: Mapping[str, Any], stop: Mapping[str, Any]) -> str:
+    full_note = stop.get("note") or ""
+    if stop.get("hours_note"):
+        full_note = f"{full_note} {stop['hours_note']}".strip()
+    leave_by = stop.get("leave_by")
+    if not leave_by and stop.get("timed_slot"):
+        inbound = _inbound_leg_range(day, stop)
+        high = None
+        if "typically" in inbound:
+            try:
+                high = int(inbound.split("typically", 1)[1].split("min", 1)[0].split("-")[-1].strip())
+            except ValueError:
+                high = None
+        if high:
+            leave_by = leave_by_cutoff(str(stop["timed_slot"]), high)["leave_by"]
+    if leave_by:
+        full_note = f"{full_note} Leave by {leave_by} (upper bound of the scheduled drive range).".strip()
+    return full_note
+
+
+def _write_gantt_left(
+    ws,
+    row: int,
+    day: Mapping[str, Any],
+    stop: Mapping[str, Any] | None,
+    *,
+    category: str,
+    activity: str,
+    day_fill,
+    extra_pins: Mapping[str, Any],
+    avoid: bool,
+    note: str,
+) -> None:
+    row_fill = _fill(OPTIONAL) if stop and stop.get("optional") else day_fill
+    _write(ws, row, 1, day.get("short") or day["label"], row_fill, _font(True), border=False)
+    _write(ws, row, 2, category, row_fill, _font(True), border=False)
+    activity_cell = _write(ws, row, 3, activity, row_fill, _font(), border=False)
+    _hover_note(activity_cell, note)
+    site_url = (stop or {}).get("official_url") or ""
+    site_cell = _write(
+        ws,
+        row,
+        4,
+        "Site" if site_url else "",
+        row_fill,
+        _font(),
+        align=Alignment(horizontal="center", vertical="center"),
+        border=False,
+    )
+    if site_url:
+        site_cell.hyperlink = site_url
+        site_cell.font = Font(name="Calibri", color="0563C1", underline="single", size=BODY_SIZE)
+    pin = ""
+    map_url = ""
+    if stop:
+        try:
+            pin = stop_pin(stop, extra_pins)
+            map_url = build_single_stop_url(pin, avoid_tolls=avoid and bool(stop.get("avoid_tolls", True)))
+        except ValueError:
+            pin = ""
+            map_url = ""
+    map_cell = _write(
+        ws,
+        row,
+        5,
+        "Map" if map_url else "",
+        row_fill,
+        _font(),
+        align=Alignment(horizontal="center", vertical="center"),
+        border=False,
+    )
+    if map_url:
+        map_cell.hyperlink = map_url
+        map_cell.font = Font(name="Calibri", color="0563C1", underline="single", size=BODY_SIZE)
+        _hover_note(map_cell, pin)
+    status = _status_for_stop(stop) if stop else "Free"
+    status_fill = _fill(STATUS_FILLS.get(status, WHITE))
+    _write(
+        ws,
+        row,
+        6,
+        status,
+        status_fill,
+        _font(True),
+        align=Alignment(horizontal="center", vertical="center"),
+        border=False,
+    )
+    cost = _group_cost(stop) if stop else 0.0
+    _write(ws, row, 7, cost, row_fill, _font(), fmt='"$"#,##0.00', border=False)
+
+
 def _build_gantt(ws, trip: Mapping[str, Any]) -> dict[str, str]:
     meta = trip["trip"]
     extra_pins = trip.get("district_pins") or {}
     avoid = bool(meta.get("avoid_tolls", True))
     slots = _slot_labels(trip.get("gantt", {}).get("start", "08:00"), trip.get("gantt", {}).get("end", "22:00"))
-    slot_col0 = 6
+    slot_col0 = 8
     notes_col = slot_col0 + len(slots)
     last_col = notes_col
-    _apply_header_footer(ws, "Itinerary Gantt")
-    ws.freeze_panes = "F4"
+    _apply_header_footer(ws, SHEET_GANTT)
+    ws.freeze_panes = "H4"
+    ws.sheet_view.showGridLines = False
     _merge_title(
         ws,
         1,
         last_col,
-        f"ITINERARY GANTT · {meta.get('name', '')} · {meta.get('dates', '')}",
+        f"GANTT · {meta.get('name', '')} · {meta.get('dates', '')}",
         NAVY,
         14,
     )
@@ -564,154 +857,215 @@ def _build_gantt(ws, trip: Mapping[str, Any]) -> dict[str, str]:
         ws,
         2,
         last_col,
-        "30-min grid · orange = Drive + Park (full day height) · light blue = walk buffer · hover an Activity cell for the full note · short tags sit inside the bars",
+        "Driving bars sit only on each day's Driving row · hover Activity for the full note · "
+        "lock marks timed entry or a reservation · slate columns are after local sunset · "
+        "Group cost uses an in-cell data bar (SPARKLINE in Google Sheets)",
         SECTION,
         10,
     )
-    headers = ["Day", "Time", "Activity", "Site", "Map"] + slots + ["Notes"]
-    for col, header in enumerate(headers, start=1):
-        _write(ws, 3, col, header, _fill(NAVY), _font(True, "FFFFFF", 9), align=Alignment(horizontal="center", vertical="center", wrap_text=True))
-    ws.column_dimensions["A"].width = 16
-    ws.column_dimensions["B"].width = 16
-    ws.column_dimensions["C"].width = 42
-    ws.column_dimensions["D"].width = 10
-    ws.column_dimensions["E"].width = 10
-    for col in range(slot_col0, slot_col0 + len(slots)):
-        ws.column_dimensions[get_column_letter(col)].width = 7.4
-    ws.column_dimensions[get_column_letter(notes_col)].width = 36
-    ws.row_dimensions[3].height = 30
-    ws.auto_filter.ref = f"A3:{get_column_letter(notes_col)}3"
-
+    left_headers = ["Day", "Category", "Activity", "Site", "Map", "Status", "Group cost"]
+    for col, header in enumerate(left_headers, start=1):
+        _write(
+            ws,
+            3,
+            col,
+            header,
+            _fill(NAVY),
+            _font(True, "FFFFFF", BODY_SIZE),
+            align=Alignment(horizontal="center", vertical="center", wrap_text=True),
+            border=False,
+        )
     slot_starts = [_minutes(label) for label in slots]
+    for offset, slot_start in enumerate(slot_starts):
+        hour, minute = divmod(slot_start, 60)
+        suffix = "AM" if hour < 12 else "PM"
+        display_hour = hour % 12 or 12
+        label = f"{display_hour} {suffix}" if minute == 0 else ""
+        cell = _write(
+            ws,
+            3,
+            slot_col0 + offset,
+            label,
+            _fill(HOUR_HEADER),
+            _font(True, "F9FAFB", BODY_SIZE),
+            align=Alignment(horizontal="center", vertical="center", wrap_text=False),
+            border=False,
+        )
+        cell.border = _gantt_slot_border(slot_start)
+    _write(
+        ws,
+        3,
+        notes_col,
+        "Summary",
+        _fill(NAVY),
+        _font(True, "FFFFFF", BODY_SIZE),
+        align=Alignment(horizontal="center", vertical="center", wrap_text=False),
+        border=False,
+    )
+    ws.column_dimensions["A"].width = 14
+    ws.column_dimensions["B"].width = 13
+    ws.column_dimensions["C"].width = 36
+    ws.column_dimensions["D"].width = 8
+    ws.column_dimensions["E"].width = 8
+    ws.column_dimensions["F"].width = 12
+    ws.column_dimensions["G"].width = 12
+    for col in range(slot_col0, slot_col0 + len(slots)):
+        ws.column_dimensions[get_column_letter(col)].width = 6.2
+    ws.column_dimensions[get_column_letter(notes_col)].width = 18
+    ws.row_dimensions[3].height = 22
+
     row = 4
     price_cells: dict[str, str] = {}
     holiday_trip = "christmas" in str(meta.get("dates", "")).lower() or "holiday" in str(meta.get("dates", "")).lower()
+    first_data_row = 4
+    sunset_inputs: list[tuple[str, str, int | None]] = []
 
     for day_index, day in enumerate(trip["days"]):
         day_fill = _fill(DAY_FILLS[day_index % len(DAY_FILLS)])
         activity_stops = [stop for stop in day["stops"] if stop.get("kind") != "drive"]
         drive_stops = [stop for stop in day["stops"] if stop.get("kind") == "drive"]
-        if not activity_stops:
-            activity_stops = list(day["stops"])
         optional_names = [stop.get("name", "optional stop") for stop in day["stops"] if stop.get("optional")]
-        block_start = row
-        drive_windows = []
-        for stop in drive_stops:
-            start = _minutes(stop.get("start") or stop.get("time") or "08:00")
-            end = _minutes(stop.get("end") or stop.get("time") or "08:30")
-            if end <= start:
-                end = start + 30
-            drive_windows.append((start, end, stop))
+        sunset_m = resolve_day_sunset_minutes(trip, day)
+        sunset_label = f"sunset ~{format_clock(sunset_m)}" if sunset_m is not None else ""
+        sunset_inputs.append((day.get("short") or day.get("label") or f"Day {day_index + 1}", sunset_label, sunset_m))
+        holiday = holiday_trip or "christmas" in str(day.get("label", "")).lower()
+        weekend = str(day.get("short", "")).lower().startswith(("sat", "sun"))
+        day_end_row = row + (1 if drive_stops else 0) + len(activity_stops) - 1
+
+        if drive_stops:
+            drive_note = "Drive + Park legs for this day. Other rows stay clear during drive time."
+            if sunset_label:
+                drive_note = f"{drive_note} {sunset_label}."
+            _write_gantt_left(
+                ws,
+                row,
+                day,
+                drive_stops[0],
+                category="Driving",
+                activity="Driving",
+                day_fill=day_fill,
+                extra_pins=extra_pins,
+                avoid=avoid,
+                note=drive_note,
+            )
+            _paint_empty_slots(ws, row, slot_col0, slot_starts, sunset_m, day_end=row == day_end_row)
+            for stop in drive_stops:
+                start, end = _stop_window(stop)
+                range_text = _drive_range_text(stop, holiday=holiday, weekend=weekend)
+                _paint_bar(
+                    ws,
+                    row,
+                    slot_col0,
+                    slot_starts,
+                    start,
+                    end,
+                    DRIVE,
+                    _drive_bar_label(stop, holiday=holiday, weekend=weekend),
+                    f"{stop.get('name', 'Drive')}. {range_text} {stop.get('note', '')}".strip(),
+                    day_end=row == day_end_row,
+                )
+            summary = sunset_label or "Drive legs"
+            summary_cell = _write(
+                ws,
+                row,
+                notes_col,
+                summary,
+                day_fill,
+                _font(size=BODY_SIZE),
+                align=Alignment(vertical="center", wrap_text=False, shrink_to_fit=True),
+                border=False,
+            )
+            summary_cell.alignment = Alignment(vertical="center", wrap_text=False, shrink_to_fit=True)
+            ws.row_dimensions[row].height = COMPACT_ROW_HEIGHT
+            row += 1
 
         last_activity_row = None
         for stop in activity_stops:
-            row_fill = _fill(OPTIONAL) if stop.get("optional") else day_fill
-            _write(ws, row, 1, day.get("short") or day["label"], row_fill, _font(True, size=9))
-            _write(ws, row, 2, stop.get("time", ""), row_fill, _font(size=9))
-            activity_cell = _write(ws, row, 3, stop.get("name", ""), row_fill, _font(size=9))
-            full_note = stop.get("note") or ""
-            if stop.get("hours_note"):
-                full_note = f"{full_note} {stop['hours_note']}".strip()
-            leave_by = stop.get("leave_by")
-            if not leave_by and stop.get("timed_slot"):
-                inbound = _inbound_leg_range(day, stop)
-                high = None
-                if "typically" in inbound:
-                    try:
-                        high = int(inbound.split("typically", 1)[1].split("min", 1)[0].split("-")[-1].strip())
-                    except ValueError:
-                        high = None
-                if high:
-                    leave_by = leave_by_cutoff(str(stop["timed_slot"]), high)["leave_by"]
-            if leave_by:
-                full_note = f"{full_note} Leave by {leave_by} (upper bound of the scheduled drive range).".strip()
-            _hover_note(activity_cell, f"{stop.get('name', '')}. {full_note}".strip())
-
-            site_url = stop.get("official_url") or ""
-            site_cell = _write(ws, row, 4, "Site" if site_url else "", row_fill, _font(size=9), align=Alignment(horizontal="center", vertical="center"))
-            if site_url:
-                site_cell.hyperlink = site_url
-                site_cell.font = Font(name="Calibri", color="0563C1", underline="single", size=9)
-
-            try:
-                pin = stop_pin(stop, extra_pins)
-                map_url = build_single_stop_url(pin, avoid_tolls=avoid and bool(stop.get("avoid_tolls", True)))
-            except ValueError:
-                pin = ""
-                map_url = ""
-            map_cell = _write(ws, row, 5, "Map" if map_url else "", row_fill, _font(size=9), align=Alignment(horizontal="center", vertical="center"))
-            if map_url:
-                map_cell.hyperlink = map_url
-                map_cell.font = Font(name="Calibri", color="0563C1", underline="single", size=9)
-                _hover_note(map_cell, pin)
-
-            start = _minutes(stop.get("start") or _first_clock(stop.get("time", "08:00")))
-            end = _minutes(stop.get("end") or _first_clock(stop.get("time", "08:30")))
-            if end <= start:
-                end = start + 30
-            kind = str(stop.get("kind", "activity")).lower()
-            bar_fill = _fill(WALK) if kind == "walk" else row_fill
-            tag = short_tag(stop)
-            tagged = False
-            for offset, slot_start in enumerate(slot_starts):
-                cell = ws.cell(row, slot_col0 + offset, "")
-                cell.border = THIN
-                cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=False)
-                cell.font = _font(True, size=7)
-                in_drive = any(_overlaps(slot_start, dw[0], dw[1]) for dw in drive_windows)
-                if in_drive:
-                    cell.fill = _fill(DRIVE)
-                elif _overlaps(slot_start, start, end):
-                    cell.fill = bar_fill
-                    if not tagged:
-                        cell.value = tag
-                        _hover_note(cell, f"{stop.get('name', '')}. {full_note}".strip())
-                        tagged = True
-                else:
-                    cell.fill = _fill(WHITE)
-            summary = "OPTIONAL — not in locked totals" if stop.get("optional") else (stop.get("note", "")[:80])
-            _write(ws, row, notes_col, summary, row_fill, _font(size=8))
+            category = _category_for_stop(stop)
+            full_note = _full_stop_note(day, stop)
+            _write_gantt_left(
+                ws,
+                row,
+                day,
+                stop,
+                category=category,
+                activity=stop.get("name", ""),
+                day_fill=day_fill,
+                extra_pins=extra_pins,
+                avoid=avoid,
+                note=f"{stop.get('name', '')}. {full_note}".strip(),
+            )
+            _paint_empty_slots(ws, row, slot_col0, slot_starts, sunset_m, day_end=row == day_end_row)
+            start, end = _stop_window(stop)
+            fill_hex = CATEGORY_FILLS[category]
+            _paint_bar(
+                ws,
+                row,
+                slot_col0,
+                slot_starts,
+                start,
+                end,
+                fill_hex,
+                _bar_label(stop),
+                f"{stop.get('name', '')}. {full_note}".strip(),
+                day_end=row == day_end_row,
+            )
+            summary = "OPTIONAL — not in locked totals" if stop.get("optional") else (stop.get("time") or "")
+            _write(
+                ws,
+                row,
+                notes_col,
+                summary,
+                _fill(OPTIONAL) if stop.get("optional") else day_fill,
+                _font(size=BODY_SIZE),
+                align=Alignment(vertical="center", wrap_text=False, shrink_to_fit=True),
+                border=False,
+            )
             ws.row_dimensions[row].height = COMPACT_ROW_HEIGHT
             last_activity_row = row
             row += 1
 
         if optional_names and last_activity_row:
-            evening_row = last_activity_row
-            for candidate in range(block_start, last_activity_row + 1):
-                name = str(ws.cell(candidate, 3).value or "")
-                if not name.upper().startswith("OPTIONAL"):
-                    evening_row = candidate
-            evening = ws.cell(evening_row, notes_col)
-            extra = " Evening optional: " + "; ".join(optional_names) + " (excluded from locked budget)."
+            evening = ws.cell(last_activity_row, notes_col)
+            extra = " Optional excluded from locked budget."
             evening.value = f"{evening.value or ''}{extra}".strip()
-            activity_cell = ws.cell(evening_row, 3)
+            activity_cell = ws.cell(last_activity_row, 3)
             prior = activity_cell.comment.text if activity_cell.comment else str(activity_cell.value or "")
             _hover_note(activity_cell, f"{prior}{extra}")
 
-        # Paint drive bands on every row of the day block, including any spacer.
-        block_end = row - 1
-        drive_tagged = set()
-        for r in range(block_start, block_end + 1):
-            for offset, slot_start in enumerate(slot_starts):
-                matching = [dw for dw in drive_windows if _overlaps(slot_start, dw[0], dw[1])]
-                if matching:
-                    cell = ws.cell(r, slot_col0 + offset)
-                    cell.fill = _fill(DRIVE)
-                    cell.border = THIN
-                    cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=False)
-                    if r == block_start and matching[0][0] not in drive_tagged:
-                        cell.value = "Drive"
-                        cell.font = _font(True, size=7)
-                        drive_stop = matching[0][2]
-                        range_text = _drive_range_text(
-                            drive_stop,
-                            holiday=holiday_trip or "christmas" in str(day.get("label", "")).lower(),
-                            weekend=str(day.get("short", "")).lower().startswith(("sat", "sun")),
-                        )
-                        _hover_note(cell, f"{drive_stop.get('name', 'Drive')}. {range_text} {drive_stop.get('note', '')}".strip())
-                        drive_tagged.add(matching[0][0])
-            ws.row_dimensions[r].height = COMPACT_ROW_HEIGHT
-        row += 1  # spacer between days
+        # Thicker gray line between days.
+        for col in range(1, last_col + 1):
+            cell = ws.cell(day_end_row, col)
+            existing = cell.border
+            cell.border = Border(
+                left=existing.left,
+                right=existing.right,
+                top=existing.top,
+                bottom=Side(style="medium", color=DAY_LINE),
+            )
+
+    last_data_row = max(first_data_row, row - 1)
+    if last_data_row >= first_data_row:
+        status_dv = DataValidation(type="list", formula1='"Booked,To book,Walk-in,Call ahead,Free"', allow_blank=True)
+        ws.add_data_validation(status_dv)
+        status_dv.add(f"F{first_data_row}:F{last_data_row}")
+        for status, hex_color in STATUS_FILLS.items():
+            ws.conditional_formatting.add(
+                f"F{first_data_row}:F{last_data_row}",
+                CellIsRule(operator="equal", formula=[f'"{status}"'], fill=_fill(hex_color)),
+            )
+        ws.conditional_formatting.add(
+            f"G{first_data_row}:G{last_data_row}",
+            DataBarRule(
+                start_type="num",
+                start_value=0,
+                end_type="max",
+                color=ATTRACTION,
+                showValue=True,
+                minLength=None,
+                maxLength=None,
+            ),
+        )
 
     # ROI table
     row += 1
@@ -732,7 +1086,7 @@ def _build_gantt(ws, trip: Mapping[str, Any]) -> dict[str, str]:
         _write(ws, row, 6, f"=IF(E{row}=0,\"\",D{row}/E{row})", fmt='"$"#,##0.00')
         _write(ws, row, 7, item.get("roi_note", "Portal ticket + allocated parking"))
         _write(ws, row, 8, item["id"])
-        price_cells[item["id"]] = f"='Itinerary Gantt'!B{row}"
+        price_cells[item["id"]] = f"='{SHEET_GANTT}'!B{row}"
         row += 1
     last_roi = row - 1
     _write(ws, row, 1, "PAID ATTRACTIONS TOTAL", _fill(GREEN), _font(True))
@@ -754,11 +1108,156 @@ def _build_gantt(ws, trip: Mapping[str, Any]) -> dict[str, str]:
 
     # Legend
     row += 2
-    _write(ws, row, 1, "Legend", font=_font(True))
-    _write(ws, row, 2, "Drive + Park", _fill(DRIVE))
-    _write(ws, row, 3, "Walk buffer", _fill(WALK))
-    _write(ws, row, 4, "Optional", _fill(OPTIONAL))
+    _write(ws, row, 1, "Legend", font=_font(True), border=False)
+    legend = [
+        (2, "Driving", DRIVE),
+        (3, "Attractions", ATTRACTION),
+        (4, "Food", FOOD),
+        (5, "Prayer", PRAYER),
+        (6, "Hotel/Rest", HOTEL),
+        (7, "Optional", OPTIONAL),
+    ]
+    for col, label, hex_color in legend:
+        _write(ws, row, col, label, _fill(hex_color), _bar_font(hex_color), align=Alignment(horizontal="center", vertical="center"), border=False)
+
+    row += 2
+    _write(ws, row, 1, "Sunset inputs", font=_font(True), border=False)
+    _write(ws, row, 2, "Yellow cells are editable. Re-export or re-shade after a change.", font=_font(), border=False)
+    row += 1
+    for label, sunset_label, _sunset_m in sunset_inputs:
+        _write(ws, row, 1, label, font=_font(True), border=False)
+        clock = sunset_label.replace("sunset ~", "") if sunset_label else ""
+        _write(ws, row, 2, clock, _fill(YELLOW), _font(True), border=False)
+        row += 1
     return price_cells
+
+
+def _phone_tip(day: Mapping[str, Any], stop: Mapping[str, Any]) -> str:
+    holiday = "christmas" in str(day.get("label", "")).lower()
+    weekend = str(day.get("short", "")).lower().startswith(("sat", "sun"))
+    if stop.get("kind") == "drive":
+        range_text = _drive_range_text(stop, holiday=holiday, weekend=weekend)
+        tip = stop.get("parking_tip") or stop.get("note") or ""
+        return f"{range_text}. {tip}".strip(". ").strip()
+    leave_by = stop.get("leave_by")
+    if not leave_by and stop.get("timed_slot"):
+        inbound = _inbound_leg_range(day, stop)
+        high = None
+        if "typically" in inbound:
+            try:
+                high = int(inbound.split("typically", 1)[1].split("min", 1)[0].split("-")[-1].strip())
+            except ValueError:
+                high = None
+        if high:
+            leave_by = leave_by_cutoff(str(stop["timed_slot"]), high)["leave_by"]
+    parts = []
+    if leave_by:
+        parts.append(f"Leave by {leave_by}")
+    inbound = _inbound_leg_range(day, stop)
+    if inbound:
+        parts.append(inbound)
+    note = stop.get("parking_tip") or stop.get("note") or ""
+    if note:
+        parts.append(note)
+    text = " · ".join(part for part in parts if part)
+    return text[:140]
+
+
+def _build_phone_view(ws, trip: Mapping[str, Any]) -> None:
+    meta = trip["trip"]
+    extra_pins = trip.get("district_pins") or {}
+    avoid = bool(meta.get("avoid_tolls", True))
+    _apply_header_footer(ws, SHEET_PHONE)
+    ws.sheet_view.showGridLines = False
+    ws.freeze_panes = "A3"
+    _set_widths(ws, {"A": 22, "B": 46, "C": 16, "D": 62})
+    _merge_title(
+        ws,
+        1,
+        4,
+        f"PHONE VIEW · {meta.get('name', '')} · {meta.get('dates', '')}",
+        NAVY,
+        14,
+    )
+    _merge_title(
+        ws,
+        2,
+        4,
+        "One row per stop · tap Map · lock marks timed entry · tips include leave-by times and drive ranges",
+        SECTION,
+        12,
+    )
+    headers = ["Time", "Stop", "Map", "Tip"]
+    for col, header in enumerate(headers, start=1):
+        _write(
+            ws,
+            3,
+            col,
+            header,
+            _fill(NAVY),
+            _font(True, "FFFFFF", 12),
+            align=Alignment(horizontal="center", vertical="center"),
+            border=False,
+        )
+    ws.row_dimensions[3].height = 22
+    row = 4
+    phone_font = _font(size=12)
+    phone_bold = _font(True, size=12)
+    for day_index, day in enumerate(trip["days"]):
+        band = DAY_FILLS[day_index % len(DAY_FILLS)]
+        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=4)
+        header = ws.cell(row, 1, day.get("label") or day.get("short") or f"Day {day_index + 1}")
+        header.fill = _fill(band)
+        header.font = _font(True, "111827", 12)
+        header.alignment = Alignment(vertical="center")
+        for col in range(1, 5):
+            ws.cell(row, col).fill = _fill(band)
+            ws.cell(row, col).font = _font(True, "111827", 12)
+        ws.row_dimensions[row].height = 24
+        row += 1
+        sunset_m = resolve_day_sunset_minutes(trip, day)
+        if sunset_m is not None:
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=4)
+            sunset_cell = ws.cell(row, 1, f"sunset ~{format_clock(sunset_m)}")
+            sunset_cell.font = _font(size=12, color="475569")
+            sunset_cell.fill = _fill(SUNSET)
+            for col in range(1, 5):
+                ws.cell(row, col).fill = _fill(SUNSET)
+            row += 1
+        for stop in day.get("stops") or []:
+            fill_hex = OPTIONAL if stop.get("optional") else WHITE
+            if stop.get("kind") == "drive":
+                fill_hex = "FEF3C7"
+            _write(ws, row, 1, stop.get("time", ""), _fill(fill_hex), phone_font, border=False)
+            name = stop.get("name", "")
+            if _is_locked_stop(stop):
+                name = f"{LOCK} {name}"
+            if stop.get("optional") and not str(name).upper().startswith("OPTIONAL"):
+                name = f"OPTIONAL — {name}"
+            _write(ws, row, 2, name, _fill(fill_hex), phone_bold, border=False)
+            try:
+                pin = stop_pin(stop, extra_pins)
+                map_url = build_single_stop_url(pin, avoid_tolls=avoid and bool(stop.get("avoid_tolls", True)))
+            except ValueError:
+                map_url = ""
+            map_cell = _write(
+                ws,
+                row,
+                3,
+                "Map" if map_url else "",
+                _fill(fill_hex),
+                phone_font,
+                align=Alignment(horizontal="center", vertical="center"),
+                border=False,
+            )
+            if map_url:
+                map_cell.hyperlink = map_url
+                map_cell.font = Font(name="Calibri", color="0563C1", underline="single", size=12)
+            _write(ws, row, 4, _phone_tip(day, stop), _fill(fill_hex), phone_font, border=False)
+            ws.row_dimensions[row].height = 22
+            row += 1
+        row += 1
+
 
 
 def _first_clock(value: str) -> str:
@@ -773,7 +1272,7 @@ def _first_clock(value: str) -> str:
 def _build_booking(ws, trip: Mapping[str, Any], price_cells: dict[str, str]) -> None:
     meta = trip["trip"]
     n = party_size(trip)
-    _apply_header_footer(ws, "Booking Quick List")
+    _apply_header_footer(ws, SHEET_BOOKINGS)
     _set_widths(
         ws,
         {
@@ -899,7 +1398,7 @@ def _build_drive(ws, trip: Mapping[str, Any]) -> None:
     avoid = bool(meta.get("avoid_tolls", True))
     extra_pins = trip.get("district_pins") or {}
     tz = meta.get("timezone_label", "CT")
-    _apply_header_footer(ws, "Drive & GPS Stops")
+    _apply_header_footer(ws, SHEET_DRIVE)
     _set_widths(ws, {"A": 16, "B": 18, "C": 52, "D": 52, "E": 28, "F": 62})
     _merge_title(
         ws,
@@ -1008,7 +1507,8 @@ def _build_route_maps(ws, trip: Mapping[str, Any], map_paths: list[Path]) -> Non
         2,
         8,
         "One block per day. Left: numbered stops with verified prefix + ZIP. Right: annotated map. "
-        "Google Sheets =IMAGE() needs a publicly fetchable URL; otherwise insert the PNG over the cells.",
+        "Sheets API cannot insert an image over cells. =IMAGE() needs a publicly viewable URL; "
+        "private Drive PNGs show as #REF until link sharing is on. Otherwise insert the PNG manually.",
         SECTION,
         10,
     )
@@ -1070,7 +1570,8 @@ def _build_route_maps(ws, trip: Mapping[str, Any], map_paths: list[Path]) -> Non
             1,
             "Solid numbered pins follow the driving path. Dashed OPT pins are optional and excluded from locked totals. "
             "A callout marks any long highway leg cropped so city stops stay readable. "
-            "Embed note: =IMAGE() works only with a public URL; otherwise insert the image over cells.",
+            "Embed note: the Sheets API cannot insert an image over cells. =IMAGE() needs a publicly viewable URL; "
+            "route-map PNGs in private Drive show as #REF until link sharing is on. Otherwise insert the PNG manually.",
             _fill(YELLOW),
             _font(size=8),
         )

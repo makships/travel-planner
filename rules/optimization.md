@@ -28,7 +28,7 @@ Example pattern: a shop that closes at 5:00 PM, then a cafe that closes at 6:00 
 - Include unload time, garage entry, and the walk from the pin to the door.
 - Typical urban hop: 20–40 minutes. Highway arrival: use realistic winter speed plus one stop.
 - Estimate the leg for the **scheduled departure date and time**, including rush hour and holidays. Show a range. Label traffic-aware vs free-flow OSRM plus buffer.
-- Drive + Park occupies its own Gantt band. It never shares cells with an activity bar.
+- Drive + Park occupies the day's Driving row on the Gantt. Other rows stay clear during drive time.
 
 ## Parking: garage vs front door
 

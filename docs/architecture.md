@@ -18,7 +18,7 @@ Zero-code
   intake → attraction funnel → lock one day at a time
        │
        ▼
-  5-tab workbook notes + inline Google Maps routes
+  6-tab workbook notes + inline Google Maps routes
   (the model computes the same numbers the CLI would)
 
 CLI
@@ -62,9 +62,9 @@ The Chicago fixture already contains a locked plan, so `validate` and `export-al
 | `road_trip_agent/trip.py` | Loads and lightly validates trip YAML | `examples/*.yaml` | in-memory trip |
 | `road_trip_agent/costs.py` | Fuel, tolls, party split, savings, ROI, locked base | trip YAML | cost summary |
 | `road_trip_agent/routing.py` | Google Maps URLs, district default pins, address audit, OSRM helper | trip YAML, optional OSRM | URLs and audit findings |
-| `road_trip_agent/timing.py` | Drive ranges for the scheduled departure, leave-by cutoffs, holiday last entry | trip YAML | labeled ranges |
+| `road_trip_agent/timing.py` | Drive ranges, leave-by cutoffs, holiday last entry, and local sunset | trip YAML | labeled ranges and sunset times |
 | `road_trip_agent/maps.py` | Annotated day-map PNGs | stop coordinates, OSM tiles, OSRM geometry | `maps/*.png` |
-| `road_trip_agent/exporters/xlsx_exporter.py` | Five-tab workbook with formulas | trip YAML, cost helpers, map PNGs | `trip_plan.xlsx` |
+| `road_trip_agent/exporters/xlsx_exporter.py` | Six-tab workbook with formulas | trip YAML, cost helpers, map PNGs | `trip_plan.xlsx` |
 | `road_trip_agent/exporters/markdown_routes.py` | Section A multi-stop URLs and Section B one-tap links | trip YAML, routing helpers | `routes_inline.md` |
 | `road_trip_agent/exporters/kml_exporter.py` | Three-layer color-coded KML | trip YAML | `trip_mymaps.kml` |
 | `examples/chicago-dec-2026.yaml` | Sanitized reference trip | public venue facts | exporters and tests |

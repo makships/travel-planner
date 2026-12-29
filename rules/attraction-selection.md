@@ -122,10 +122,12 @@ If Scenario B breaks a meal, a prayer block, a hard close, or the return-arrival
 
 Lock the surviving list. That list feeds:
 
-- Tab 1 `Final Budget & Checklist`
-- Tab 2 `Itinerary Gantt`
-- Tab 3 `Booking Quick List`
-- Tab 4 `Drive & GPS Stops`
+- Tab 1 `Budget & Checklist`
+- Tab 2 `Gantt`
+- Tab 3 `Phone View`
+- Tab 4 `Bookings`
+- Tab 5 `Drive & GPS`
+- Tab 6 `Route Maps`
 - Inline Google Maps routes (Section A multi-stop days and Section B one-tap garage pins)
 
 Dropped picks and unused Backups move to a **Bench / Rainy-Day Backup** note. Do not leave them half-scheduled on the Gantt.

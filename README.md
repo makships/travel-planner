@@ -1,6 +1,6 @@
 # Road trip planner
 
-A BYO-LLM planner that turns a family road trip into a ready-to-drive packet: a 5-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
+A BYO-LLM planner that turns a family road trip into a ready-to-drive packet: a 6-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
 
 The agent follows a 4-phase flow: free-form intake, attraction funnel plus research, day-by-day lock, then final delivery. Phase 2 post-MVP ideas live in [`ROADMAP.md`](ROADMAP.md) and are listed for later work.
 
@@ -21,11 +21,12 @@ The formal write-up is [`docs/architecture.md`](docs/architecture.md). Re-render
 
 ## What you get
 
-1. `Final Budget & Checklist` — executive summary, state-by-state fuel with a yellow MPG input, E-ZPass vs cash tolls, party-split budget, ticket links, membership tips, and a 14-item call/buy checklist.
-2. `Itinerary Gantt` — compact 30-minute grid, `Site` and `Map` links after Activity, short bar tags, hover notes, full-height orange Drive + Park bands, light-blue walk buffers, and attraction ROI (`$/hr`).
-3. `Booking Quick List` — nine columns, official and portal hyperlinks, and the savings formula `=IF(AND(ISNUMBER(D),ISNUMBER(E)),D-E,"")`.
-4. `Drive & GPS Stops` — **AVOID TOLLS** banner, garage/lot pins with directional prefix and ZIP, scheduled-time leg ranges, and one-tap Google Maps links. OPTIONAL rows are tinted.
-5. `Route Maps` — one block per day: numbered stop table plus an annotated map with numbered pins, dashed OPT pins, and a highway-leg callout when needed.
+1. `Budget & Checklist` — executive summary, state-by-state fuel with a yellow MPG input, E-ZPass vs cash tolls, party-split budget, ticket links, membership tips, and a 14-item call/buy checklist.
+2. `Gantt` — clean 30-minute grid, category colors, merged activity bars, driving bars only on each day's Driving row, Status dropdown, Group cost bars, sunset shading, and attraction ROI (`$/hr`).
+3. `Phone View` — per-day stop list with time, lock markers, one-tap Map links, and one-line tips for a phone screen.
+4. `Bookings` — nine columns, official and portal hyperlinks, and the savings formula `=IF(AND(ISNUMBER(D),ISNUMBER(E)),D-E,"")`.
+5. `Drive & GPS` — **AVOID TOLLS** banner, garage/lot pins with directional prefix and ZIP, scheduled-time leg ranges, and one-tap Google Maps links. OPTIONAL rows are tinted.
+6. `Route Maps` — one block per day: numbered stop table plus an annotated map with numbered pins, dashed OPT pins, and a highway-leg callout when needed.
 6. Inline chat Markdown with full-day multi-stop routes and one-tap single-stop links that omit `origin`.
 7. Optional 3-layer color-coded `.kml` for desktop Google My Maps.
 
@@ -45,14 +46,14 @@ Google My Maps is a desktop backup. On iOS it is a pin overlay that needs legend
 4. Send one intake card: origin, destination, dates, exact ages, vehicle MPG or EV efficiency, toll transponder, memberships, driving cap, budget, interests, mobility, and lodging.
 5. Answer the two free-form prompts: food preferences, then must-include shops, districts, family stops, and prayer or community stops.
 6. Expect the 6-step attraction funnel: a scored shortlist, one rating pass, a P1 vs P1+P2 fit check, then a locked list.
-7. Require the model to return the five workbook tabs **and** the inline route Markdown. Treat the chat routes as the drive-day deliverable.
+7. Require the model to return the six workbook tabs **and** the inline route Markdown. Treat the chat routes as the drive-day deliverable.
 
 The 4-phase flow is:
 
 1. **Intake** — one card, plus free-form food and must-include stops
 2. **Funnel and research** — `rules/attraction-selection.md`, then hours, prices, weather, and prayer checks
 3. **Lock one day at a time** — cluster, schedule Drive + Park, keep meals and community stops intact
-4. **Finalize** — 5-tab workbook, inline routes, optional KML, checklist
+4. **Finalize** — 6-tab workbook, inline routes, optional KML, checklist
 
 [`rules/output-formats.md`](rules/output-formats.md) is the contract. A hardcoded total, a blank savings cell on a paid row, or a drive pin at the attraction front door instead of the garage means the packet still needs those fixes.
 
@@ -211,7 +212,7 @@ travel-planner/
 pytest
 ```
 
-The suite checks Chicago fuel, tolls, party tickets, savings, locked base, Maps URL encoding, address audit, scheduled drive ranges, optional-row totals, KML folders, workbook formulas, Route Maps, and the inline route sections.
+The suite checks Chicago fuel, tolls, party tickets, savings, locked base, Maps URL encoding, address audit, scheduled drive ranges, sunset math, optional-row totals, KML folders, workbook formulas, Gantt driving bars, Phone View, Status validation, Route Maps, and the inline route sections.
 
 ## License
 
