@@ -6,7 +6,7 @@ Why this repo exists, what the packet has to contain, and what stayed fixed.
 
 A family road trip fails in small, expensive ways: a missing street directional, a garage pin replaced by the attraction door, a 12-year-old priced as a child at one gate and an adult at another, a holiday last-entry time treated as the posted close, or a drive time taken from an off-peak query. The planner exists so those checks happen before anyone leaves the driveway.
 
-The deliverable is a ready-to-drive packet: a five-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
+The deliverable is a ready-to-drive packet: a six-tab workbook, inline Google Maps routes, one-tap garage pins, annotated route maps, and an optional My Maps KML file.
 
 ## What stayed in scope
 

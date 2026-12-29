@@ -1,6 +1,6 @@
 # Roadmap
 
-MVP is the prompt pack, deterministic cost and route helpers, and the 5-tab export packet. The modules below are **Phase 2**. They are not implemented in the current CLI. Do not block a trip packet on them.
+MVP is the prompt pack, deterministic cost and route helpers, and the 6-tab export packet. The modules below are **Phase 2**. They are not implemented in the current CLI. Do not block a trip packet on them.
 
 Each module should stay BYO-key, write formula-friendly outputs, and avoid storing personal emails, booking confirmation IDs, or API keys in the repo.
 
@@ -79,7 +79,7 @@ Each module should stay BYO-key, write formula-friendly outputs, and avoid stori
 - Recommended fill-up stops with station name, state, price, and why that stop beats the next one
 - EV fast-charger alternatives with a realistic charge window
 - Updated fuel cost if the chosen stops change the locked estimate
-- Pins that can feed the Drive & GPS Stops tab and the inline route Markdown
+- Pins that can feed the Drive & GPS tab and the inline route Markdown
 
 ---
 
@@ -87,4 +87,4 @@ Each module should stay BYO-key, write formula-friendly outputs, and avoid stori
 
 - Automatic booking or payment
 - Storing traveler identity documents
-- Replacing the 5-tab packet or the inline one-tap route delivery
+- Replacing the 6-tab packet or the inline one-tap route delivery

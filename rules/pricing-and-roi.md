@@ -34,7 +34,7 @@ Rules:
 - Dynamic pricing warning: "from" prices are not quotes. Re-check the cart for the locked date and time before telling the user to buy.
 - Advance-purchase deadlines are checklist items (example: online price requires purchase ≥ 48 hours before entry).
 
-Savings formula for the Booking Quick List:
+Savings formula for the Bookings tab:
 
 ```
 =IF(AND(ISNUMBER(D),ISNUMBER(E)),D-E,"")
@@ -84,7 +84,7 @@ Locked base uses the recommended route. The difference belongs in the ceiling, l
 
 - E-ZPass / I-PASS vs Pay By Plate / cash: cash and plate billing are often about 2×. If the vehicle has a transponder, price the transponder rate and say so.
 - Round-trip both directions.
-- Put a bold **AVOID TOLLS** banner on the Drive & GPS Stops tab when that is the plan.
+- Put a bold **AVOID TOLLS** banner on the Drive & GPS tab when that is the plan.
 
 ## Attraction + parking ROI
 

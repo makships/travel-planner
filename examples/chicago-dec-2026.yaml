@@ -8,6 +8,10 @@ trip:
   timezone_label: CT
   origin: Columbus, OH
   destination: Chicago, IL
+  lat: 41.8781
+  lon: -87.6298
+  utc_offset_hours: -6
+  start_date: "2026-12-24"
   avoid_tolls: true
   party_summary: "Party 1: 2 adults · Party 2: 1 adult + 2 kids (ages 8 & 12) · 5 people total"
   route_summary: "Recommended I-65 / I-294 (~$5 E-ZPass). Avoid I-90 / Indiana Toll Road / Chicago Skyway. Return I-57 → I-80 → I-294 → I-65 → I-70."
@@ -265,6 +269,7 @@ gantt:
 
 days:
   - id: thu
+    date: "2026-12-24"
     short: "Thu Dec 24"
     label: "Thu Dec 24 — Christmas Eve"
     kml_name: "Thu Dec 24 — Christmas Eve"
@@ -432,6 +437,7 @@ days:
         coords: [-87.8604, 41.9831]
 
   - id: fri
+    date: "2026-12-25"
     short: "Fri Dec 25"
     label: "Fri Dec 25 — Christmas Day"
     kml_name: "Fri Dec 25 — Christmas Day"
@@ -638,6 +644,7 @@ days:
         coords: [-87.8604, 41.9831]
 
   - id: sat
+    date: "2026-12-26"
     short: "Sat Dec 26"
     label: "Sat Dec 26"
     kml_name: "Sat Dec 26 — Departure Day"

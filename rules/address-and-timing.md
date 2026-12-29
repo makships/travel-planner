@@ -66,7 +66,7 @@ Put the holiday open, close, last entry, and grace in the stop note, the Gantt h
 
 An OPTIONAL stop is a clearly labeled extra, not part of the locked day.
 
-- Tint OPTIONAL rows on `Drive & GPS Stops` and on the Gantt.
+- Tint OPTIONAL rows on `Drive & GPS` and on the Gantt.
 - Mention OPTIONAL evening stops in the Gantt evening note.
 - Draw dashed OPT pins on `Route Maps`.
 - Exclude OPTIONAL paid rows from locked budget totals, ROI, Booking paid totals, and the Regular vs Portal locked table.

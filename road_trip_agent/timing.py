@@ -1,8 +1,10 @@
-"""Scheduled-departure drive ranges, leave-by cutoffs, and holiday arrival checks."""
+"""Scheduled-departure drive ranges, leave-by cutoffs, holiday arrival checks, and sunset."""
 
 from __future__ import annotations
 
-from typing import Any
+import math
+from datetime import date, datetime
+from typing import Any, Mapping
 
 
 def _clock_to_minutes(value: str) -> int:
@@ -108,3 +110,87 @@ def departure_hour_from_label(time_label: str) -> int:
     if not token:
         return 12
     return _clock_to_minutes(token) // 60
+
+
+def sunset_local_minutes(
+    latitude: float,
+    longitude: float,
+    year: int,
+    month: int,
+    day: int,
+    utc_offset_hours: float,
+) -> int | None:
+    """Local sunset as minutes after midnight, using the NOAA sunrise equation.
+
+    Longitude is east-positive (Chicago is negative). ``utc_offset_hours`` is the
+    civil offset for that date (CST is -6). Returns ``None`` when the sun does not set.
+    """
+    n = date(year, month, day).timetuple().tm_yday
+    lng_hour = float(longitude) / 15.0
+    t = n + ((18.0 - lng_hour) / 24.0)
+    mean_anomaly = (0.9856 * t) - 3.289
+    true_long = (
+        mean_anomaly
+        + (1.916 * math.sin(math.radians(mean_anomaly)))
+        + (0.020 * math.sin(math.radians(2 * mean_anomaly)))
+        + 282.634
+    ) % 360.0
+    right_asc = math.degrees(math.atan(0.91764 * math.tan(math.radians(true_long)))) % 360.0
+    l_quadrant = math.floor(true_long / 90.0) * 90.0
+    ra_quadrant = math.floor(right_asc / 90.0) * 90.0
+    right_asc = (right_asc + (l_quadrant - ra_quadrant)) / 15.0
+    sin_dec = 0.39782 * math.sin(math.radians(true_long))
+    cos_dec = math.cos(math.asin(sin_dec))
+    cos_h = (
+        math.cos(math.radians(90.833)) - (sin_dec * math.sin(math.radians(latitude)))
+    ) / (cos_dec * math.cos(math.radians(latitude)))
+    if cos_h < -1 or cos_h > 1:
+        return None
+    # East-positive longitude uses acos for sunset; 360-acos is the west-positive form.
+    hour_angle = math.degrees(math.acos(cos_h)) / 15.0
+    local_mean = hour_angle + right_asc - (0.06571 * t) - 6.622
+    utc_hours = (local_mean - lng_hour) % 24.0
+    local_hours = (utc_hours + float(utc_offset_hours)) % 24.0
+    minutes = int(round(local_hours * 60.0)) % (24 * 60)
+    return minutes
+
+
+def format_clock(total_minutes: int) -> str:
+    return _minutes_to_clock(int(total_minutes))
+
+
+def parse_iso_date(value: Any) -> date | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    for fmt in ("%Y-%m-%d", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(text[:10], fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def resolve_day_sunset_minutes(trip: Mapping[str, Any], day: Mapping[str, Any]) -> int | None:
+    """Sunset minutes for a trip day: explicit input wins, else lat/lon + date."""
+    explicit = day.get("sunset") or (trip.get("gantt") or {}).get("sunset")
+    if explicit:
+        try:
+            return _clock_to_minutes(str(explicit))
+        except (TypeError, ValueError):
+            pass
+    meta = trip.get("trip") or {}
+    lat = day.get("lat", meta.get("lat"))
+    lon = day.get("lon", meta.get("lon"))
+    offset = day.get("utc_offset_hours", meta.get("utc_offset_hours"))
+    parsed = parse_iso_date(day.get("date") or meta.get("start_date"))
+    if lat is None or lon is None or offset is None or parsed is None:
+        return None
+    return sunset_local_minutes(
+        float(lat),
+        float(lon),
+        parsed.year,
+        parsed.month,
+        parsed.day,
+        float(offset),
+    )

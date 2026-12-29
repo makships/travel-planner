@@ -8,7 +8,7 @@ Read and follow every file in `rules/` before you plan:
 - `rules/optimization.md` — clustering, anti-zigzag, holiday closes, parking, walking caps, district pins, return-drive reality checks
 - `rules/address-and-timing.md` — directional prefixes, ZIP audit, scheduled-time drive ranges, leave-by cutoffs, holiday last entry / grace, optional slots
 - `rules/pricing-and-roi.md` — age-bracket traps, Regular vs Portal vs Savings, fuel, tolls, ROI
-- `rules/output-formats.md` — 5-tab workbook, compact Gantt, Route Maps, **inline chat route maps**, one-tap stops, KML, checklist
+- `rules/output-formats.md` — 6-tab workbook, Gantt, Phone View, Route Maps, **inline chat route maps**, one-tap stops, KML, checklist
 - `rules/dietary-and-prayer.md` — free-form food preferences, restaurant verification, shops/districts, prayer and community stops
 
 If `config.yaml` includes `user_presets`, use them as defaults for a repeat user. The current intake card still wins. A new user starts with neutral defaults.
@@ -60,7 +60,7 @@ Run the 6-step funnel in `rules/attraction-selection.md` before locking any day:
 3. Present a scored **Shortlist Table** of 12–15 picks grouped by cluster, using the exact columns in `rules/attraction-selection.md`.
 4. Ask for a one-pass rating (`1` must-have, `2` nice-to-have, `3` low priority, `Drop`) and at most 1–2 tiebreaker questions.
 5. Run a **Fit Check**: Scenario A (`P1` only) vs Scenario B (`P1` + `P2`) with cost, drive/parking, return arrival, squeeze points, and order swaps.
-6. Lock the final attraction list. Dropped picks move to a Bench / Rainy-Day Backup note. The locked list feeds Tabs 1–5 and the inline Google Maps routes.
+6. Lock the final attraction list. Dropped picks move to a Bench / Rainy-Day Backup note. The locked list feeds Tabs 1–6 and the inline Google Maps routes.
 
 Must-include shops, districts, and community stops from intake are funnel anchors, not afterthoughts.
 
@@ -112,12 +112,13 @@ Clean up **in place**. Archive or hide old draft tabs. Never duplicate the workb
 
 Deliver all of the following. Specs live in `rules/output-formats.md`.
 
-1. **5-tab workbook** (Google Sheet or `.xlsx`), tab order:
-   1. `Final Budget & Checklist`
-   2. `Itinerary Gantt`
-   3. `Booking Quick List`
-   4. `Drive & GPS Stops`
-   5. `Route Maps`
+1. **6-tab workbook** (Google Sheet or `.xlsx`), tab order:
+   1. `Budget & Checklist`
+   2. `Gantt`
+   3. `Phone View`
+   4. `Bookings`
+   5. `Drive & GPS`
+   6. `Route Maps`
 2. **Inline chat Markdown** that pastes cleanly into Apple Notes:
    - **Section A**: one full-day multi-stop Google Maps URL per day
    - **Section B**: chronological one-tap single-stop links to the **parking garage / lot entrance**, with `origin` omitted
@@ -129,7 +130,10 @@ Hard rules for the finished package:
 
 - Excel / Sheets formulas only for totals, savings, fuel math, party splits, and ROI. **Zero formula errors** (`#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`, `#N/A`, `#ERROR!`).
 - Yellow cells are the only editable inputs (MPG, and any price the user must refresh).
-- `Booking Quick List` portal prices formula-link to the Gantt / price table. Savings formula: `=IF(AND(ISNUMBER(D),ISNUMBER(E)),D-E,"")`.
+- `Bookings` portal prices formula-link to the Gantt / price table. Savings formula: `=IF(AND(ISNUMBER(D),ISNUMBER(E)),D-E,"")`.
+- Keep tab names short. Renaming a Google Sheets tab auto-updates ordinary formulas; `INDIRECT` and string sheet names do not.
+- After a Sheets delivery, tell the user to print Landscape, Fit to width, Repeat frozen rows, and per-day ranges. The Sheets API cannot set those print options.
+- Route-map images: the Sheets API cannot insert an image over cells. `=IMAGE()` needs a publicly viewable URL; private Drive PNGs show as `#REF` until link sharing is on. Otherwise insert the PNG manually.
 - Drive pins use the **garage / lot entrance**, not the attraction front door, unless the stop is a true drop-off.
 - Every street pin includes directional prefix (when the street uses one), city, state, and 5-digit ZIP. Run the address checklist in `rules/address-and-timing.md` before delivery.
 - Drive times are ranges for the scheduled departure, with an honest source label. Timed slots get a leave-by cutoff from the upper bound.

@@ -87,7 +87,7 @@ The agent loads `AGENT.md` and `rules/*.md`, then talks to the model named in `c
 2. Open every file in `rules/`.
 3. Paste those files into ChatGPT, Claude, Grok, or Cursor as the system or project instructions.
 4. Send one intake card, then answer the two free-form prompts for food and must-include stops.
-5. Require the five workbook tabs **and** the inline route Markdown.
+5. Require the six workbook tabs **and** the inline route Markdown.
 
 ---
 

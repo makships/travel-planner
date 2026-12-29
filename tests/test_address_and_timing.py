@@ -8,8 +8,11 @@ from road_trip_agent.routing import (
 )
 from road_trip_agent.timing import (
     estimate_drive_range,
+    format_clock,
     holiday_arrival_ok,
     leave_by_cutoff,
+    resolve_day_sunset_minutes,
+    sunset_local_minutes,
 )
 from road_trip_agent.trip import load_trip
 
@@ -82,6 +85,18 @@ def test_scheduled_drive_range_and_leave_by_cutoff():
 def test_holiday_last_entry_and_grace():
     assert holiday_arrival_ok("6:10 PM", "6:00 PM", 15) is True
     assert holiday_arrival_ok("6:20 PM", "6:00 PM", 15) is False
+
+
+def test_sunset_calculation_needs_no_network():
+    minutes = sunset_local_minutes(41.8781, -87.6298, 2026, 12, 24, -6)
+    assert minutes is not None
+    assert 16 * 60 <= minutes <= 16 * 60 + 40
+    assert format_clock(minutes).endswith("PM")
+    trip = load_trip(FIXTURE)
+    thu = resolve_day_sunset_minutes(trip, trip["days"][0])
+    assert thu == minutes
+    override = resolve_day_sunset_minutes(trip, {**trip["days"][0], "sunset": "4:30 PM"})
+    assert override == 16 * 60 + 30
 
 
 def test_route_map_png_and_highway_callout(tmp_path):
